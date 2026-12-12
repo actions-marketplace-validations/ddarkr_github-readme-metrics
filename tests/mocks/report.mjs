@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const assets = path.join(root, "source/app/web/statics/embed/placeholders")
 const require = createRequire(import.meta.url)
 
-export async function fixture(template = "modern-terminal") {
+export async function fixture(template) {
   const {conf, Templates} = await setup({log: false, sandbox: true})
   const {image, views, partials: registry} = conf.templates[template]
   const options = Object.fromEntries(Object.entries(metadata.inputs).map(([key, input]) => [key.replace(/^plugin_/, "").replaceAll("_", "."), input.default]))
@@ -65,9 +65,9 @@ export async function fixture(template = "modern-terminal") {
   delete captured.include
   captured.plugins.lines = await linesFixture()
   const localImages = new Map()
-  async function render(selection = registry, {theme = "warp-dark", state = "normal", overrides = {}} = {}) {
+  async function render(selection = registry, {state = "normal", overrides = {}} = {}) {
     const partials = new Set(typeof selection === "string" ? [selection] : selection)
-    const data = {...captured, terminal: {...captured.terminal, theme}, partials, ...overrides}
+    const data = {...captured, partials, ...overrides}
     data.plugins = {...data.plugins}
     for (const name of partials) {
       if (state === "disabled") {

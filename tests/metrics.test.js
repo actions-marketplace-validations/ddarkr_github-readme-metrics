@@ -161,7 +161,6 @@ describe("GitHub Action", () =>
   describe.each([
     ["classic", {}],
     ["terminal", {}],
-    ["modern-terminal", {}],
     ...reports.map(name => [name, {}]),
     ["repository", {repo: "metrics"}],
   ])("Template : %s", (template, query) => {
@@ -177,7 +176,6 @@ describe("Web instance", () =>
   describe.each([
     ["classic", {}],
     ["terminal", {}],
-    ["modern-terminal", {}],
     ...reports.map(name => [name, {}]),
     ["repository", {repo: "metrics"}],
   ])("Template : %s", (template, query) => {
@@ -193,7 +191,6 @@ describe("Web instance (placeholder)", () =>
   describe.each([
     ["classic", {}],
     ["terminal", {}],
-    ["modern-terminal", {}],
     ...reports.map(name => [name, {}]),
   ])("Template : %s", (template, query) => {
     for (const [name, input, {skip = [], modes = [], timeout} = {}] of tests) {

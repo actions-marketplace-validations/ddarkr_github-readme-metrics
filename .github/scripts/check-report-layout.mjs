@@ -2,7 +2,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import {puppeteer, svg} from "../../source/app/metrics/utils.mjs"
-import {fixture} from "../../tests/mocks/modern-terminal.mjs"
+import {fixture} from "../../tests/mocks/report.mjs"
 
 const [directory, ...templates] = process.argv.slice(2)
 if (!directory) throw new Error("Supply a directory for PNGs and layout measurements")

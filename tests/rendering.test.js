@@ -16,8 +16,8 @@ describe("rendered data contracts", () => {
         query: 'from: "2026-01-01T00:00:00.000Z" to: "2026-01-18T00:00:00.000Z"',
       })
       const plugins = {calendar: {years: [{year: 2026, weeks: response.user.calendar.contributionCalendar.weeks}]}}
-      const html = await ejs.renderFile("source/templates/modern-terminal/partials/calendar.ejs", {
-        plugins, meta: {$: ""}, f: formatters().format,
+      const html = await ejs.renderFile("source/app/metrics/report/partials/calendar.ejs", {
+        plugins, f: formatters().format,
       }, {async: true})
       const document = new JSDOM(html)
       try {
@@ -28,67 +28,6 @@ describe("rendered data contracts", () => {
       }
     `)
   })
-  test("line history axes remain inside the chart at narrow report widths", () => {
-    run(`
-      import assert from "node:assert/strict"
-      import {puppeteer} from "./source/app/metrics/utils.mjs"
-      import {fixture} from "./tests/mocks/modern-terminal.mjs"
-      const {render} = await fixture()
-      const browser = await puppeteer.launch()
-      try {
-        const page = await browser.newPage()
-        await page.setContent(await render("lines"))
-        for (const width of [320, 480]) {
-          await page.evaluate(width => document.querySelector("svg").setAttribute("width", width), width)
-          const clipped = await page.evaluate(() => {
-            const chart = document.querySelector(".report-chart svg")
-            const bounds = chart.getBoundingClientRect()
-            return [...chart.querySelectorAll("text")].filter(label => {
-              const box = label.getBoundingClientRect()
-              return box.left < bounds.left - 1 || box.right > bounds.right + 1 ||
-                box.top < bounds.top - 1 || box.bottom > bounds.bottom + 1
-            }).map(label => label.textContent)
-          })
-          assert.deepEqual(clipped, [], "Clipped axis labels at " + width + "px")
-        }
-      }
-      finally {
-        await browser.close()
-      }
-    `)
-  })
-
-
-  test("terminal table measurements remain readable in dark and light raster renders", () => {
-    run(`
-      import assert from "node:assert/strict"
-      import {puppeteer} from "./source/app/metrics/utils.mjs"
-      import {fixture} from "./tests/mocks/modern-terminal.mjs"
-      const {render} = await fixture()
-      const browser = await puppeteer.launch()
-      try {
-        const page = await browser.newPage()
-        for (const theme of ["warp-dark", "warp-light"]) {
-          await page.setContent(await render("habits", {theme}))
-          const {report, measurement} = await page.evaluate(() => {
-            const appearance = element => {
-              const style = getComputedStyle(element)
-              return {color: style.color, font: style.fontFamily}
-            }
-            return {
-              report: appearance(document.querySelector(".terminal-report")),
-              measurement: appearance(document.querySelector("tbody td.tui-number")),
-            }
-          })
-          assert.deepEqual(measurement, report, "Table measurements must inherit the report theme in " + theme)
-        }
-      }
-      finally {
-        await browser.close()
-      }
-    `)
-  })
-
   test("SVG verification rejects malformed XML before browser rendering", () => {
     run(`
       import assert from "node:assert/strict"
@@ -134,5 +73,6 @@ describe.each(["bento", "cartridge", "ticket"])("%s report", template => {
   test("escapes global messages when no widgets are enabled", () => expect(results.messages).toBeNull())
   test("explains empty results without disabled sections or footer", () => expect(results.empty).toBeNull())
   test.each(["organization", "repository"])("renders %s statistics", account => expect(results[account]).toBeNull())
+  test("keeps line history labels in bounds and table values readable", () => expect(results.charts).toBeNull())
   test("preserves order, escaping and layout in optimized, resized SVGs", () => expect(results.engine).toBeNull())
 })

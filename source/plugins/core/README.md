@@ -762,54 +762,6 @@ You can override the content order by using this setting.</p>
 <br></td>
   </tr>
   <tr>
-    <td nowrap="nowrap"><h4><code>config_terminal_theme</code></h4></td>
-    <td rowspan="2"><p>Terminal template color theme</p>
-<p>Used by the <code>modern-terminal</code> template.</p>
-<img width="900" height="1" alt=""></td>
-  </tr>
-  <tr>
-    <td nowrap="nowrap">⏭️ Global option<br>
-<b>type:</b> <code>string</code>
-<br>
-<b>default:</b> warp-dark<br>
-<b>allowed values:</b><ul><li>warp-dark</li><li>warp-light</li></ul></td>
-  </tr>
-  <tr>
-    <td nowrap="nowrap"><h4><code>config_terminal_density</code></h4></td>
-    <td rowspan="2"><p>Terminal block density</p>
-<p>Used by the <code>modern-terminal</code> template.</p>
-<img width="900" height="1" alt=""></td>
-  </tr>
-  <tr>
-    <td nowrap="nowrap">⏭️ Global option<br>
-<b>type:</b> <code>string</code>
-<br>
-<b>default:</b> comfortable<br>
-<b>allowed values:</b><ul><li>comfortable</li><li>compact</li></ul></td>
-  </tr>
-  <tr>
-    <td nowrap="nowrap"><h4><code>config_terminal_dividers</code></h4></td>
-    <td rowspan="2"><p>Display dividers between terminal blocks</p>
-<img width="900" height="1" alt=""></td>
-  </tr>
-  <tr>
-    <td nowrap="nowrap">⏭️ Global option<br>
-<b>type:</b> <code>boolean</code>
-<br>
-<b>default:</b> yes<br></td>
-  </tr>
-  <tr>
-    <td nowrap="nowrap"><h4><code>config_terminal_animations</code></h4></td>
-    <td rowspan="2"><p>Animate terminal blocks when rendering SVG output</p>
-<img width="900" height="1" alt=""></td>
-  </tr>
-  <tr>
-    <td nowrap="nowrap">⏭️ Global option<br>
-<b>type:</b> <code>boolean</code>
-<br>
-<b>default:</b> yes<br></td>
-  </tr>
-  <tr>
     <td nowrap="nowrap"><h4><code>config_twemoji</code></h4></td>
     <td rowspan="2"><p>Use twemojis</p>
 <p>Replace emojis with <a href="https://github.com/twitter/twemoji">Twemoji</a> to have a consistent render across all platforms.

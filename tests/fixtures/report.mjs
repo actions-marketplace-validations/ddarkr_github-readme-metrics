@@ -3,7 +3,7 @@ import {JSDOM} from "jsdom"
 import metrics from "../../source/app/metrics/index.mjs"
 import {svg} from "../../source/app/metrics/utils.mjs"
 import core from "../../source/plugins/core/index.mjs"
-import {fixture} from "../mocks/modern-terminal.mjs"
+import {fixture} from "../mocks/report.mjs"
 import {widgetValues, checkWidget} from "./widget-values.mjs"
 
 const template = process.argv[2]
@@ -126,6 +126,37 @@ for (const account of ["organization", "repository"]) await check(account, async
     assert.ok(header.includes(repository ? "481" : "237"))
     assert.doesNotMatch(header, /Followers/i)
   })
+})
+
+await check("charts", async () => {
+  const html = await render(["lines", "calendar"])
+  const page = await svg.page("report-charts")
+  try {
+    await page.setContent(html)
+    for (const width of [320, 480]) {
+      const {clipped, labels, tableColor, valueColor} = await page.evaluate(async width => {
+        document.querySelector("svg").setAttribute("width", width)
+        await document.fonts.ready
+        const chart = document.querySelector('[data-partial="lines"] .report-chart svg')
+        const bounds = chart.getBoundingClientRect()
+        const labels = [...chart.querySelectorAll("text")]
+        const clipped = labels.filter(label => {
+          const box = label.getBoundingClientRect()
+          return box.left < bounds.left - 1 || box.right > bounds.right + 1 ||
+            box.top < bounds.top - 1 || box.bottom > bounds.bottom + 1
+        }).map(label => label.textContent)
+        const table = document.querySelector(".stat-table--calendar")
+        const value = table.querySelector("td.stat-number")
+        return {clipped, labels: labels.length, tableColor: getComputedStyle(table).color, valueColor: getComputedStyle(value).color}
+      }, width)
+      assert.ok(labels > 0, "Missing line history axis labels")
+      assert.deepEqual(clipped, [], "Clipped axis labels at " + width + "px")
+      assert.equal(valueColor, tableColor, "Table measurements must inherit the table color")
+    }
+  }
+  finally {
+    await page.close()
+  }
 })
 
 await check("engine", async () => {

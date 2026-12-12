@@ -27,7 +27,7 @@ Open `http://localhost:3001`. For a live self-hosted instance, copy `settings.ex
 pnpm test
 ```
 
-`pnpm test` runs the deterministic offline regression, integration, rendering, and modern-terminal widget checks. It does not require a personal token or read your `settings.json`; `tests/rendering.test.js` requires Chromium through Puppeteer's installed browser or `PUPPETEER_BROWSER_PATH`.
+`pnpm test` runs the deterministic offline regression, integration, rendering, and report widget checks for Bento, Cartridge, and Ticket. It does not require a personal token or read your `settings.json`; `tests/rendering.test.js` requires Chromium through Puppeteer's installed browser or `PUPPETEER_BROWSER_PATH`.
 
 ```sh
 pnpm run test-metrics

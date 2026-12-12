@@ -159,7 +159,6 @@
         descriptions: {
           classic: "Classic template",
           terminal: "Terminal template",
-          "modern-terminal": "Modern terminal template",
           bento: "Bento",
           cartridge: "Cartridge",
           ticket: "Ticket",

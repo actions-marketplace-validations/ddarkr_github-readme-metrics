@@ -71,12 +71,6 @@
       columns: set.config.display === "columns",
       //Config
       config: set.config,
-      terminal: {
-        theme: set.config["terminal.theme"] || "warp-dark",
-        density: set.config["terminal.density"] || "comfortable",
-        dividers: !/^(?:false|off|no|0)$/i.test(`${set.config["terminal.dividers"] ?? true}`),
-        animations: false,
-      },
       //Extras
       extras: {css: options["extras.css"] ?? ""},
       //Base elements
