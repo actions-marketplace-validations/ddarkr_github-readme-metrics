@@ -3,6 +3,46 @@ const processes = require("child_process")
 const run = script => processes.execFileSync("node", ["--input-type", "module", "--eval", script], {stdio: "pipe"})
 
 describe("runtime regressions", () => {
+  test("report headers request 52 weeks in both the bulk and fallback calendar queries", () => {
+    run(`
+      import assert from "node:assert/strict"
+      import setup from "./source/app/metrics/setup.mjs"
+      import {faker} from "@faker-js/faker"
+      import {user, bulk} from "./tests/mocks/repositories.mjs"
+      import calendar from "./tests/mocks/api/github/graphql/base.calendar.mjs"
+      import repositories from "./tests/mocks/api/github/graphql/base.repositories.mjs"
+      const {conf, Plugins} = await setup({log: false, sandbox: true})
+      for (const [annualCalendar, q, annual] of [[true, {}, true], [false, {}, false], [true, {repo: "metrics"}, false], [true, {"base.header": false}, false]]) {
+        const queries = []
+        const data = {base: {}}
+        const graphql = query => {
+          if (query.startsWith("query BaseUser ")) return {user: structuredClone(user)}
+          if (query.startsWith("query BaseRepositories ")) return repositories({faker, query})
+          if (query.startsWith("query BaseUserX ")) {
+            queries.push(query)
+            throw new Error("Try the fallback calendar query")
+          }
+          if (query.startsWith("query BaseCalendar ")) {
+            queries.push(query)
+            return calendar({faker, query})
+          }
+          return {user: structuredClone(bulk)}
+        }
+        await Plugins.base({login: user.login, imports: {metadata: conf.metadata}, queries: conf.queries, rest: {}, data, graphql, q, annualCalendar}, conf)
+        assert.equal(queries.length, 2)
+        for (const query of queries) {
+          assert.ok(!query.includes("$calendar"))
+          assert.equal(query.includes("totalContributions"), annual)
+          assert.equal(query.includes("date contributionCount"), annual)
+        }
+        const {weeks, totalContributions} = data.user.calendar.contributionCalendar
+        const days = weeks.flatMap(week => week.contributionDays)
+        assert.equal(days.length, annual ? 364 : 15)
+        if (annual) assert.equal(totalContributions, days.reduce((n, day) => n + day.contributionCount, 0))
+      }
+    `)
+  })
+
   test("format.error handles axios errors without a response", () => {
     run(`
       import assert from "assert/strict"
@@ -181,6 +221,27 @@ describe("runtime regressions", () => {
       finally {
         puppeteer.launch = originalLaunch
         svg.resize.browser = originalBrowser
+      }
+    `)
+  })
+
+  test("long PNG and JPEG reports keep the content below Chromium's texture boundary", () => {
+    run(`
+      import assert from "node:assert/strict"
+      import {svg, sharp} from "./source/app/metrics/utils.mjs"
+      // Two solid regions make a repeated header detectable without comparing screenshots.
+      const image = '<svg width="32" height="99999" xmlns="http://www.w3.org/2000/svg"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><div style="height:16384px;background:red"></div><div style="height:64px;background:blue"></div><div id="metrics-end"></div></div></foreignObject></svg>'
+      try {
+        for (const convert of ["png", "jpeg"]) {
+          const {resized} = await svg.resize(image, {convert, paddings: "0,0"})
+          const output = sharp(Buffer.from(resized))
+          assert.equal((await output.metadata()).height, 16448)
+          const pixel = await output.extract({left: 16, top: 16400, width: 1, height: 1}).raw().toBuffer()
+          assert.ok(pixel[2] > 240 && pixel[0] < 10, "Repeated header in " + convert)
+        }
+      }
+      finally {
+        await svg.resize.browser?.close()
       }
     `)
   })

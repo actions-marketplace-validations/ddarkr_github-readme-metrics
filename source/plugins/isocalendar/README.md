@@ -9,7 +9,7 @@ All product and company names are trademarks™ or registered® trademarks of th
 </td></tr>
   <tr>
     <th rowspan="3">Supported features<br><sub><a href="metadata.yml">→ Full specification</a></sub></th>
-    <td><a href="/source/templates/classic/README.md"><code>📗 Classic template</code></a> <a href="/source/templates/modern-terminal/README.md"><code>Modern Terminal</code></a> <a href="/source/templates/terminal/README.md"><code>📙 Terminal template</code></a></td>
+    <td><a href="/source/templates/bento/README.md"><code>Bento</code></a> <a href="/source/templates/cartridge/README.md"><code>Cartridge</code></a> <a href="/source/templates/classic/README.md"><code>📗 Classic template</code></a> <a href="/source/templates/modern-terminal/README.md"><code>Modern Terminal</code></a> <a href="/source/templates/terminal/README.md"><code>📙 Terminal template</code></a> <a href="/source/templates/ticket/README.md"><code>Ticket</code></a></td>
   </tr>
   <tr>
     <td><code>👤 Users</code></td>

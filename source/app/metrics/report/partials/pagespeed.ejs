@@ -1,0 +1,24 @@
+<% if (plugins["pagespeed"]) { %>
+<% if (plugins["pagespeed"].error) { %>
+<p class="error"><%= plugins["pagespeed"].error.message %></p>
+<% } else { %>
+<p><%= plugins.pagespeed.url %></p>
+<table class="stat-table stat-table--pagespeed">
+<thead><tr><th scope="col">Category</th><th scope="col" class="stat-number">Score</th><th scope="col">Distribution</th></tr></thead>
+<tbody>
+<% for (const {score, title} of plugins.pagespeed.scores) { const hasScore = Number.isFinite(score); const filled = hasScore ? Math.round(Math.max(0, Math.min(1, score)) * 100) : 0; %>
+<tr><th scope="row"><%= title %></th><td class="stat-number"><%= hasScore ? `${Math.round(score * 100)}%` : "Unavailable" %></td><td><% if (hasScore) { %><i class="mark" aria-hidden="true"><i style="width:<%= filled %>%"></i></i><% } %></td></tr>
+<% } %>
+</tbody>
+</table>
+<% if (plugins.pagespeed.detailed) { %>
+<h3>Performance metrics</h3>
+<dl class="report-kv">
+<% for (const [key, label, divisor, unit] of [["interactive", "Time to interactive", 1000, "s"], ["speedIndex", "Speed index", 1000, "s"], ["totalBlockingTime", "Total blocking time", 1, "ms"], ["firstContentfulPaint", "First contentful paint", 1000, "s"], ["largestContentfulPaint", "Largest contentful paint", 1000, "s"], ["cumulativeLayoutShift", "Cumulative layout shift", 1, ""]]) { const value = plugins.pagespeed.metrics[key] %>
+<dt><%= label %></dt><dd><%= Number.isFinite(value) ? `${(value / divisor).toFixed(2)} ${unit}` : "Unavailable" %></dd>
+<% } %>
+</dl>
+<% } %>
+<% if (plugins.pagespeed.screenshot) { %><img class="report-image" src="<%= plugins.pagespeed.screenshot %>" alt="PageSpeed page capture"/><% } %>
+<% } %>
+<% } %>

@@ -1,0 +1,60 @@
+<% if (base.header) {
+  const repository = q.repo && typeof repo !== "undefined" ? repo : null
+  const organization = account === "organization"
+  const facts = q.repo
+    ? [
+        ["fork", "Forks", computed.repositories.forks],
+        ["star", "Stars", computed.repositories.stargazers],
+        ["person", "Contributors", repository?.contributors?.totalCount],
+      ]
+    : [
+        ["repositories", "Repositories", user.repositories?.totalCount],
+        ["star", "Stars", computed.repositories.stargazers],
+        organization ? ["person", "Members", user.membersWithRole?.totalCount] : ["person", "Followers", user.followers?.totalCount],
+      ]
+%>
+<header class="bio">
+  <% if (computed.avatar && user.avatarUrl) { %>
+    <img class="avatar" src="<%= computed.avatar %>" alt=""/>
+  <% } else { %>
+    <svg class="avatar" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 60 60">
+      <defs><linearGradient id="bento-iris" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#b5a1ff"/><stop offset="1" stop-color="#583ce2"/></linearGradient></defs>
+      <rect width="60" height="60" rx="17" fill="url(#bento-iris)"/>
+      <path d="M10 36 30 25 50 36 30 48Z" fill="#3928ab"/>
+      <path d="M10 30 30 19 50 30 30 42Z" fill="#d0c8ff"/>
+      <path d="M10 24 30 13 50 24 30 36Z" fill="white"/>
+      <path d="M23 24 30 20 37 24 30 28Z" fill="#8060ff"/>
+    </svg>
+  <% } %>
+  <div class="identity">
+    <h1 id="bento-base.header"><%= q.repo ? user.login + '/' + q.repo : user.name || user.login %></h1>
+    <% if (!q.repo) { %>
+      <span>@<%= user.login %><%= organization && user.isVerified ? " · Verified" : user.isHireable ? " · Available for hire" : "" %></span>
+    <% } %>
+  </div>
+  <div class="place">
+    <% if (!q.repo && user.location) { %><div><%- await include('partials/_icon.ejs', {name: 'location'}) %><%= user.location %></div><% } %>
+    <% if (computed.registration) { %><div><%= q.repo ? "Created" : "Joined" %> <%= computed.registration %></div><% } %>
+  </div>
+</header>
+<div class="facts">
+  <% for (const [name, label, count] of facts) {
+    const value = Number.isFinite(count) ? count.toLocaleString("en-US") : "—"
+  %>
+    <div>
+      <span><%- await include('partials/_icon.ejs', {name}) %><%= label %></span>
+      <b style="--digits:<%= value.length %>"><%= value %></b>
+    </div>
+  <% } %>
+</div>
+<% if (repository) { %>
+  <div class="summary">
+    <% for (const [label, count] of [["Deployments", repository.deployments?.totalCount], ["Environments", repository.environments?.totalCount], ["Action users", repository.actionUsersCount]]) { %>
+      <% if (Number.isFinite(count)) { %><span><%= label %> <b><%= count %></b></span><% } %>
+    <% } %>
+  </div>
+<% } %>
+<% if (q.repo || account === "user") { %>
+  <%- await include('partials/_heatmap.ejs') %>
+<% } %>
+<% } %>

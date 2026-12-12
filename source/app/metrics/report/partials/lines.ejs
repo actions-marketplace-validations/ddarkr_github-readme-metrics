@@ -1,0 +1,24 @@
+<% if (plugins.lines) {
+  const {error, sections, history, repos, added, deleted, changed = 0} = plugins.lines
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else { %>
+    <% if (sections.includes("history")) { %>
+      <% if (added != null && deleted != null) { %>
+        <div class="between"><b class="added">+<%= f(added + changed) %></b><b class="deleted">−<%= f(deleted + changed) %></b></div>
+      <% } %>
+      <% if (history) { %>
+        <%- await include('partials/_chart.ejs', {chart: history}) %>
+        <div class="small">Weekly additions and deletions</div>
+      <% } else { %><p class="empty">No line history in this period.</p><% } %>
+    <% } %>
+    <% if (sections.includes("repositories")) { %>
+      <h3>Repositories</h3>
+      <% if (repos?.length) { %>
+        <% for (const {handle, added, deleted, changed = 0} of repos) { %>
+          <div class="between"><span><%= handle %></span><span><span class="added">+<%= f(added + changed) %></span> <span class="deleted">−<%= f(deleted + changed) %></span></span></div>
+        <% } %>
+      <% } else { %><p class="empty">No repository line statistics.</p><% } %>
+    <% } %>
+  <% } %>
+<% } %>

@@ -1,0 +1,58 @@
+<% if (plugins.leetcode) { %>
+<% if (plugins.leetcode.error) { %>
+<p class="error"><%= plugins.leetcode.error.message %></p>
+<% } else {
+const sections = new Set(plugins.leetcode.sections ?? [])
+const problems = plugins.leetcode.problems ?? {}
+const preferredDifficulties = ["All", "Easy", "Medium", "Hard"]
+const difficulties = [...preferredDifficulties.filter(name => Object.hasOwn(problems, name)), ...Object.keys(problems).filter(name => !preferredDifficulties.includes(name))].map(name => [name, problems[name]])
+const count = value => Number.isFinite(value) ? value.toLocaleString("en-US") : "Unavailable"
+const skills = Array.isArray(plugins.leetcode.skills) ? plugins.leetcode.skills : []
+const recent = Array.isArray(plugins.leetcode.recent) ? plugins.leetcode.recent : []
+-%>
+<% if (sections.has("solved")) { %>
+<h3>Solved overview</h3>
+<% const overall = problems.All; %>
+<dl class="report-kv">
+<dt>Problems solved</dt><dd><%= overall && Number.isFinite(overall.solved) ? count(overall.solved) : "Unavailable" %></dd>
+<dt>Available problems</dt><dd><%= overall && Number.isFinite(overall.count) ? count(overall.count) : "Unavailable" %></dd>
+</dl>
+<% if (difficulties.length) { %>
+<table class="stat-table">
+<thead><tr><th scope="col">Level</th><th scope="col" class="stat-number">Solved</th><th scope="col" class="stat-number">Total</th><th scope="col">Progress</th></tr></thead>
+<tbody>
+<% for (const [difficulty, problem] of difficulties) { const solved = problem?.solved; const total = problem?.count; const hasCompletion = Number.isFinite(solved) && Number.isFinite(total) && total > 0; const filled = hasCompletion ? Math.round(Math.max(0, Math.min(1, solved / total)) * 100) : 0; %>
+<tr><th scope="row"><%= difficulty %></th><td class="stat-number"><%= count(solved) %></td><td class="stat-number"><%= count(total) %></td><td><% if (hasCompletion) { %><i class="mark" aria-hidden="true"><i style="width:<%= filled %>%"></i></i><% } else { %><span class="stat-detail"><%= total === 0 ? "Not applicable" : "Unavailable" %></span><% } %></td></tr>
+<% } %>
+</tbody>
+</table>
+<% } else { %><p class="empty">No solved-problem statistics available.</p><% } %>
+<% } %>
+<% if (sections.has("skills")) { %>
+<h3>Skill categories</h3>
+<% if (skills.length) { %>
+<table class="stat-table">
+<thead><tr><th scope="col">Skill</th><th scope="col" class="stat-number">Solved</th></tr></thead>
+<% for (const category of new Set(skills.map(skill => skill.category))) { %>
+<tbody>
+<tr><th scope="rowgroup" colspan="2"><span class="report-subtitle"><%= category ? category[0].toUpperCase() + category.slice(1) : "Uncategorized" %></span></th></tr>
+<% for (const {name, solved} of skills.filter(skill => skill.category === category)) { %>
+<tr><th scope="row"><%= name ?? "Unnamed skill" %></th><td class="stat-number"><%= count(solved) %></td></tr>
+<% } %>
+</tbody>
+<% } %>
+</table>
+<% } else { %><p class="empty">No skill categories matching the configured filters.</p><% } %>
+<% } %>
+<% if (sections.has("recent")) { %>
+<h3>Recent accepted submissions</h3>
+<% if (recent.length) { %>
+<ul class="report-list">
+<% for (const {title, date} of recent) { const submitted = date instanceof Date ? date : new Date(date); const hasDate = !Number.isNaN(submitted.getTime()); %>
+<li><div><span class="stat-status">Accepted</span> <%= title ?? "Untitled problem" %></div><div class="stat-detail"><%= hasDate ? `submitted ${f.date(submitted, {date:true, time:true, timeZone:config.timezone?.name})}` : "Submission time unavailable" %></div></li>
+<% } %>
+</ul>
+<% } else { %><p class="empty">No recent accepted submissions.</p><% } %>
+<% } %>
+<% } %>
+<% } %>

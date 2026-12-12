@@ -1,0 +1,24 @@
+<% if (plugins.repositories) {
+  const {error, list} = plugins.repositories
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else if (!list?.length) { %>
+    <p class="empty">No featured repositories configured.</p>
+  <% } else { for (const {nameWithOwner, name, description, stargazerCount, forkCount, primaryLanguage} of list) { %>
+    <div class="entry repo">
+      <div class="between">
+        <b><%= nameWithOwner || name %></b>
+        <% if (stargazerCount != null) { %>
+          <span class="starval right"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-label="Stars"><path d="M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1z"/></svg><%= f(stargazerCount) %></span>
+        <% } %>
+      </div>
+      <% if (description) { %><div class="caption"><%= description.trim() %></div><% } %>
+      <div class="row info">
+        <% if (primaryLanguage?.name) { %><span><i class="dot" style="background:<%= primaryLanguage.color || 'var(--a)' %>"></i><%= primaryLanguage.name %></span><% } %>
+        <% if (forkCount != null) { %>
+          <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7v3q0 3 6 3t6-3V7m-6 6v4M6 3a2 2 0 1 0 .01 0M18 3a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0"/></svg><%= f(forkCount) %> fork<%= s(forkCount) %></span>
+        <% } %>
+      </div>
+    </div>
+  <% } } %>
+<% } %>

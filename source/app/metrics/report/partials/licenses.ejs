@@ -1,0 +1,32 @@
+<% if (plugins.licenses) { %>
+
+  <% if (plugins.licenses.error) { -%>
+    <span class="error"><%= plugins.licenses.error.message %></span>
+  <% } else { -%>
+    <div class="report-kv">
+      <span class="report-kv__key">Primary license</span><span class="report-kv__value"><%= plugins.licenses.default ? f.license(plugins.licenses.default) : "No license provided" %></span>
+      <span class="report-kv__key">Dependencies</span><span class="report-kv__value"><%= plugins.licenses.dependencies?.length || 0 %></span>
+      <span class="report-kv__key">Known licenses</span><span class="report-kv__value"><%= plugins.licenses.known || 0 %></span>
+      <span class="report-kv__key">Unknown licenses</span><span class="report-kv__value"><%= plugins.licenses.unknown || 0 %></span>
+    </div>
+    <% if (plugins.licenses.ratio && plugins.licenses.list.length) { -%>
+      <div class="report-subtitle">Detected licenses</div>
+      <div class="report-table">
+      <% for (const license of plugins.licenses.list) { -%>
+        <div class="report-table__row"><span class="report-table__label"><i class="dot" style="background:<%= license.color || 'var(--a)' %>"></i><%= license.name %></span><span class="report-table__value"><%= license.count %> · <%= Math.round((license.value || 0) * 100) %>%</span></div>
+      <% } -%>
+      </div>
+    <% } -%>
+    <% if (plugins.licenses.legal) { -%>
+      <% for (const [title, entries] of [["Permissions", plugins.licenses.permissions], ["Limitations", plugins.licenses.limitations], ["Conditions", plugins.licenses.conditions]]) { if (!entries?.length) continue -%>
+        <div class="report-subtitle"><%= title %></div>
+        <div class="report-table">
+        <% for (const entry of entries) { -%>
+          <div class="report-table__row"><span class="report-table__label"><%= entry.text %></span><span class="report-table__value"><%= entry.inherited ? "inherited" : "" %></span></div>
+        <% } -%>
+        </div>
+      <% } -%>
+    <% } -%>
+  <% } -%>
+
+<% } %>

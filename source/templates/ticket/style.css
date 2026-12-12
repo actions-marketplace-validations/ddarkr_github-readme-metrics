@@ -1,0 +1,239 @@
+.metrics-ticket {
+  --bg: #fffbed;
+  --ink: #12284d;
+  --dim: #505c71;
+  --rule: #dcd9ca;
+  --a: #1245c3;
+  --b: #6c92ec;
+  --c: #ea7139;
+  --d: #ffcb2a;
+  --yellow: #ffda40;
+  --display: "Barlow Condensed", sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+}
+
+.metrics-ticket .ticket {
+  container-type: inline-size;
+  font: 500 13px/1.48 Manrope, Arial, sans-serif;
+  letter-spacing: -.012em;
+  font-variant-numeric: tabular-nums;
+  font-synthesis: none;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.metrics-ticket .ticket * { box-sizing: border-box; min-width: 0 }
+.metrics-ticket .ticket svg, .metrics-ticket .ticket img { max-width: 100%; height: auto }
+.metrics-ticket .ticket svg { display: block }
+.metrics-ticket .ticket p, .metrics-ticket .ticket dl, .metrics-ticket .ticket ul, .metrics-ticket .ticket pre { margin: 0 }
+.metrics-ticket .ticket h3 { font-size: 14px; margin: 0; color: var(--a) }
+.metrics-ticket .ticket a, .metrics-ticket .hi, .metrics-ticket .stat-status, .metrics-ticket .added { color: var(--a) }
+.metrics-ticket .ticket b, .metrics-ticket .ticket strong { font-weight: 800 }
+.metrics-ticket .ticket code, .metrics-ticket .ticket pre { font: 500 12px/1.5 var(--mono) }
+.metrics-ticket .ticket pre, .metrics-ticket .report-text { white-space: pre-wrap }
+.metrics-ticket .ticket pre { padding: 10px; background: #f4efda }
+.metrics-ticket .ticket .error, .metrics-ticket .deleted { color: #a13811 }
+.metrics-ticket .ticket .warnings { color: #805100 }
+.metrics-ticket .ticket > p { padding: 12px 21px; background: #fff1ba }
+
+/* The adjacent quarter circles form transparent holes along each tear line. */
+.metrics-ticket .ticket > section, .metrics-ticket .ticket > footer {
+  --top: 6px;
+  --bottom: 6px;
+  background: var(--bg);
+  mask:
+    radial-gradient(circle at left top, transparent var(--top), black calc(var(--top) + .5px)) top left / 51% 51% no-repeat,
+    radial-gradient(circle at right top, transparent var(--top), black calc(var(--top) + .5px)) top right / 51% 51% no-repeat,
+    radial-gradient(circle at left bottom, transparent var(--bottom), black calc(var(--bottom) + .5px)) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle at right bottom, transparent var(--bottom), black calc(var(--bottom) + .5px)) bottom right / 51% 51% no-repeat;
+}
+.metrics-ticket .ticket > :first-child { --top: 0px }
+.metrics-ticket .ticket > :last-child { --bottom: 0px }
+.metrics-ticket .ticket > section + section, .metrics-ticket .ticket > section + footer { border-top: 1px dashed #666e7d }
+
+.metrics-ticket .brand, .metrics-ticket .trip, .metrics-ticket .flight-data, .metrics-ticket .ticket h2, .metrics-ticket .ticket footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metrics-ticket .brand {
+  background: var(--a);
+  color: white;
+  padding: 0 20px;
+  min-height: 48px;
+  gap: 10px;
+  font: 700 24px/1 var(--display);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.metrics-ticket .brand svg { width: 26px; color: var(--yellow) }
+.metrics-ticket .brand span { margin-left: auto; font: 500 12px var(--mono); letter-spacing: .09em }
+.metrics-ticket .journey { padding: 20px 21px 18px; position: relative; overflow: hidden }
+.metrics-ticket .journey .globe { position: absolute; right: 0; top: -17px; color: #cab756; opacity: .27; width: 174px }
+.metrics-ticket .trip, .metrics-ticket .flight-data { position: relative; justify-content: space-between }
+.metrics-ticket .journey small, .metrics-ticket .flight-data, .metrics-ticket .ticket h2 span {
+  font: 500 11px var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.metrics-ticket .journey small { color: var(--dim) }
+.metrics-ticket .trip b { display: block; font: 700 43px/1.15 var(--display); letter-spacing: -.015em }
+.metrics-ticket .trip .long-name { font-size: 28px }
+.metrics-ticket .trip .long-number { font-size: 28px }
+.metrics-ticket .trip > :last-child { flex: none; text-align: right; max-width: 42%; color: var(--a) }
+.metrics-ticket .flight {
+  flex: 1 0 38px;
+  max-width: 118px;
+  margin-top: 20px;
+  position: relative;
+  border-bottom: 1.5px dashed var(--a);
+  color: var(--a);
+}
+.metrics-ticket .flight svg {
+  position: absolute;
+  width: 36px;
+  background: var(--bg);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.metrics-ticket .flight-data { margin-top: 6px; color: var(--a); align-items: baseline }
+.metrics-ticket .flight-data span + span { text-align: right; flex-shrink: 0; max-width: 45% }
+.metrics-ticket .facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 8px;
+  padding-top: 15px;
+  border-top: 1px solid #c9c7b8;
+  margin-top: 18px;
+  position: relative;
+}
+.metrics-ticket .facts > div { display: flex; flex-direction: column }
+.metrics-ticket .facts > :nth-child(2) { text-align: center }
+.metrics-ticket .facts > :last-child { text-align: right }
+.metrics-ticket .facts b, .metrics-ticket .num { font: 700 29px/1.08 var(--display); letter-spacing: -.015em; margin-top: 4px }
+
+.metrics-ticket .facts.compact b { font-size: clamp(17px, 6cqi, 27px) }
+
+.metrics-ticket .segment { padding: 17px 21px 19px; container-type: inline-size }
+.metrics-ticket .ticket h2 {
+  margin: 0 0 14px;
+  color: var(--a);
+  font: 700 19px/1.1 var(--display);
+  letter-spacing: .033em;
+  text-transform: uppercase;
+}
+.metrics-ticket .ticket h2 span { padding: 4px 6px; border-radius: 2px; color: var(--ink); background: #ffdb4e; flex: none }
+.metrics-ticket .ticket footer {
+  flex-wrap: wrap;
+  padding: 14px 21px;
+  background: var(--yellow);
+  font: 500 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .015em;
+}
+.metrics-ticket .ticket footer svg { width: 94px; flex: none }
+.metrics-ticket .ticket footer span:first-of-type { flex: 1 }
+.metrics-ticket .ticket footer span:last-child { margin-left: auto; max-width: 55%; text-align: right }
+
+.metrics-ticket .segment .report-content > * + *, .metrics-ticket .prose > * + * { margin-top: 10px }
+.metrics-ticket .report-content > h3:not(:first-child) { margin-top: 15px }
+.metrics-ticket .between, .metrics-ticket .row, .metrics-ticket .hours, .metrics-ticket .months, .metrics-ticket .report-table__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.metrics-ticket .row { align-items: center; justify-content: start; gap: 8px }
+.metrics-ticket .right { flex: none; max-width: 52%; text-align: right }
+.metrics-ticket .small, .metrics-ticket .hours, .metrics-ticket .report-subtitle, .metrics-ticket .stat-detail, .metrics-ticket .empty { font-size: 12px; color: var(--dim) }
+.metrics-ticket .caption { margin-top: 4px; color: var(--dim) }
+.metrics-ticket .entry { padding: 13px 0; margin: 0 }
+.metrics-ticket .entry:first-child { padding-top: 0 }
+.metrics-ticket .entry:last-child { padding-bottom: 0 }
+.metrics-ticket .entry + .entry { border-top: 1px solid var(--rule) }
+.metrics-ticket .repo b, .metrics-ticket .event b { font-size: 14px }
+.metrics-ticket .repo .info { color: var(--dim); margin-top: 7px; font-size: 12px; gap: 16px; flex-wrap: wrap }
+.metrics-ticket .row svg, .metrics-ticket .starval svg { display: inline-block; width: 14px; vertical-align: -2px; margin-right: 4px }
+.metrics-ticket .starval svg { fill: none; stroke: var(--a); stroke-width: 1.9; stroke-linejoin: round }
+.metrics-ticket .starval, .metrics-ticket .legend b { font: 500 13px var(--mono) }
+.metrics-ticket .stack { display: grid; gap: 16px }
+.metrics-ticket .event { position: relative; padding-left: 32px }
+.metrics-ticket .event i { display: block; position: absolute; left: 0; top: 0; width: 23px; height: 23px; padding: 4px; background: var(--a); color: white; border-radius: 2px }
+.metrics-ticket .event:not(:last-child)::after { content: ""; position: absolute; top: 28px; bottom: -11px; left: 11px; border-left: 1px dashed var(--a) }
+.metrics-ticket .event .caption { font-size: 13px }
+.metrics-ticket .dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50% }
+.metrics-ticket .dist, .metrics-ticket .strip { display: flex; gap: 2px; height: 10px; margin-bottom: 13px }
+.metrics-ticket .legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 22px }
+.metrics-ticket .hours b { color: var(--ink) }
+.metrics-ticket .months { color: var(--dim); font-size: 11px; margin-top: 5px }
+.metrics-ticket .chart { height: 87px; display: flex; align-items: end; gap: 3px; background: repeating-linear-gradient(to top, var(--rule) 0 1px, transparent 1px 33%) }
+.metrics-ticket .chart i { flex: 1; background: var(--a) }
+.metrics-ticket .chart i.peak { background: var(--c) }
+.metrics-ticket .track { gap: 12px }
+.metrics-ticket .musicpic { width: 44px; flex: none }
+.metrics-ticket .musicpic img, .metrics-ticket .musicpic svg { width: 100%; display: block }
+.metrics-ticket .tags { display: flex; flex-wrap: wrap; gap: 6px }
+.metrics-ticket .tags span { padding: 4px 9px; border: 1px solid #acb3be; color: var(--a) }
+.metrics-ticket .tokens { display: grid; grid-template-columns: 1fr auto auto; gap: 8px 15px; align-items: baseline }
+.metrics-ticket .tokens > :nth-child(3n), .metrics-ticket .tokens > :nth-child(3n+2) { text-align: right }
+.metrics-ticket .tokens strong { font-size: 12px; color: var(--dim) }
+.metrics-ticket .mark { display: block; width: 100%; height: 4px; margin-top: 4px; background: var(--rule) }
+.metrics-ticket .mark i { display: block; height: 100%; background: var(--a) }
+
+.metrics-ticket .report-kv { display: grid; grid-template-columns: 44% 1fr; gap: 5px 12px }
+.metrics-ticket .report-kv dt, .metrics-ticket .report-kv__key, .metrics-ticket .report-table__label { color: var(--dim) }
+.metrics-ticket .report-kv dd, .metrics-ticket .report-kv__value { margin: 0; text-align: right; font-weight: 700 }
+.metrics-ticket .report-table__row > :last-child { text-align: right }
+.metrics-ticket .identity { font: 700 21px var(--display) }
+.metrics-ticket .clamped { display: -webkit-box; -webkit-line-clamp: var(--line-limit); -webkit-box-orient: vertical; overflow: hidden }
+.metrics-ticket .report-list { padding: 0; list-style: none }
+.metrics-ticket .report-list > li + li, .metrics-ticket .report-table__row + .report-table__row { padding-top: 7px; margin-top: 7px; border-top: 1px solid var(--rule) }
+.metrics-ticket .report-list .report-list { padding-left: 14px; margin-top: 5px; border-left: 2px solid var(--b) }
+.metrics-ticket .ticket table { width: 100%; border-collapse: collapse; table-layout: fixed; color: inherit; text-align: left; font-size: 12px }
+.metrics-ticket .ticket th, .metrics-ticket .ticket td { padding: 5px 3px; border-bottom: 1px solid var(--rule) }
+.metrics-ticket .ticket th { color: var(--dim); text-align: inherit }
+.metrics-ticket .ticket .stat-number { text-align: right }
+.metrics-ticket .report-chart svg { margin: 0 !important; width: 100%; height: auto }
+.metrics-ticket [data-partial="lines"] .report-chart svg > path:nth-last-child(2) { fill: var(--a) }
+.metrics-ticket [data-partial="lines"] .report-chart svg > path:last-child { fill: var(--c) }
+.metrics-ticket .report-image, .metrics-ticket .skyline img { display: block; margin-inline: auto }
+.metrics-ticket .skyline { display: grid }
+.metrics-ticket .skyline-frame { grid-area: 1 / 1; opacity: 0 }
+.metrics-ticket .skyline-first { opacity: 1 }
+@media (prefers-reduced-motion: no-preference) {
+  .metrics-ticket:not(.no-animations) .skyline-frame {
+    animation: skyline-frame calc(80ms * var(--frames)) steps(1) infinite;
+    animation-delay: calc(80ms * var(--frame));
+  }
+}
+.metrics-ticket.columns .ticket { display: flex; flex-wrap: wrap }
+.metrics-ticket.columns .ticket > * { flex: 1 0 100% }
+@container (min-width: 720px) {
+  .metrics-ticket.columns .ticket > .segment { flex-basis: 50%; border-inline: 1px dashed #666e7d }
+}
+
+@container (max-width: 408px) {
+  .metrics-ticket .brand { padding-inline: 14px; font-size: 21px }
+  .metrics-ticket .brand span { font-size: 11px }
+  .metrics-ticket .journey, .metrics-ticket .segment { padding-inline: 15px }
+  .metrics-ticket .trip b { font-size: 36px }
+  .metrics-ticket .trip .long-name, .metrics-ticket .trip .long-number { font-size: 23px }
+  .metrics-ticket .facts b { font-size: 25px }
+  .metrics-ticket .journey small, .metrics-ticket .flight-data { font-size: 10px; letter-spacing: .02em }
+  .metrics-ticket .ticket footer {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    gap: 2px 12px;
+    padding: 10px 16px;
+    font-size: 10px;
+  }
+  .metrics-ticket .ticket footer svg { width: 70px; grid-row: span 2 }
+  .metrics-ticket .ticket footer span:last-child { max-width: none; margin-left: 0; text-align: left }
+  .metrics-ticket .legend { grid-template-columns: 1fr }
+  .metrics-ticket .chart { gap: 2px }
+  .metrics-ticket .tokens { column-gap: 8px; font-size: 12px }
+}

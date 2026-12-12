@@ -1,0 +1,47 @@
+<% if (plugins.wakatime) { -%>
+<%
+const labels = {7: "week", 30: "month", 180: "6 months", 365: "year"}
+const range = labels[plugins.wakatime.days]
+const enabledSections = new Set(plugins.wakatime.sections ?? [])
+-%>
+
+  <% if (plugins.wakatime.error) { -%>
+    <span class="error"><%= plugins.wakatime.error.message %></span>
+  <% } else { -%>
+    <% if (range) { %><p class="report-subtitle">Last <%= range %></p><% } %>
+    <div class="report-kv">
+    <% if (enabledSections.has("time")) { -%>
+      <span class="report-kv__key">Total coding</span><span class="report-kv__value">~<%= Math.ceil(plugins.wakatime.time?.total ?? 0) %> hour<%= s(plugins.wakatime.time?.total ?? 0) %></span>
+      <span class="report-kv__key">Daily average</span><span class="report-kv__value">~<%= Math.ceil(plugins.wakatime.time?.daily ?? 0) %> hour<%= s(plugins.wakatime.time?.daily ?? 0) %>/day</span>
+    <% } -%>
+    <% if (enabledSections.has("projects") && plugins.wakatime.projects?.length) { -%>
+      <span class="report-kv__key">Top project</span><span class="report-kv__value"><%= plugins.wakatime.projects[0].name %></span>
+    <% } -%>
+    <% if (enabledSections.has("languages") && plugins.wakatime.languages?.length) { -%>
+      <span class="report-kv__key">Main language</span><span class="report-kv__value"><%= plugins.wakatime.languages[0]?.name ?? "-" %></span>
+    <% } -%>
+    <% if (enabledSections.has("editors") && plugins.wakatime.editors?.length) { -%>
+      <span class="report-kv__key">Editor</span><span class="report-kv__value"><%= plugins.wakatime.editors[0]?.name ?? "-" %></span>
+    <% } -%>
+    <% if (enabledSections.has("os") && plugins.wakatime.os?.length) { -%>
+      <span class="report-kv__key">Operating system</span><span class="report-kv__value"><%= plugins.wakatime.os[0]?.name ?? "-" %></span>
+    <% } -%>
+    </div>
+    <% for (const section of enabledSections) { if (!section.endsWith("-graphs")) continue; const key = section.replace(/-graphs$/, ""); const entries = plugins.wakatime[key] -%>
+      <h3><%= {languages: "Languages", projects: "Projects", editors: "Editors", os: "Operating systems"}[key] ?? key %></h3>
+      <% if (entries?.length) { -%>
+      <table class="stat-table stat-table--wakatime">
+      <thead><tr><th scope="col">Name</th><th scope="col" class="stat-number">Share</th><th scope="col">Usage</th></tr></thead>
+      <tbody>
+        <% for (const entry of entries) { const fraction = entry.percent; const hasFraction = Number.isFinite(fraction); const filled = hasFraction ? Math.round(Math.max(0, Math.min(1, fraction)) * 100) : 0 -%>
+          <tr><th scope="row"><%= entry.name ?? "-" %></th><td class="stat-number"><%= hasFraction ? `${Math.round(100 * fraction)}%` : "Unavailable" %></td><td><% if (hasFraction) { %><i class="mark" aria-hidden="true"><i style="width:<%= filled %>%"></i></i><% } %></td></tr>
+        <% } -%>
+      </tbody>
+      </table>
+      <% } else { -%>
+        <p class="empty">No activity</p>
+      <% } -%>
+    <% } -%>
+  <% } -%>
+
+<% } %>

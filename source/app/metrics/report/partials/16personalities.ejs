@@ -1,0 +1,32 @@
+<% if (plugins["16personalities"]) {
+  const {error, type, color, sections, personality, traits} = plugins["16personalities"]
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else { %>
+    <div class="between">
+      <b><i class="dot" style="background:<%= color || 'var(--a)' %>"></i><%= type || "Unknown" %></b>
+      <span class="small">16Personalities</span>
+    </div>
+    <% for (const {category, value, text} of personality) {
+      if (!sections.includes(/personality/i.test(category) ? "personality" : "profile")) continue
+    %>
+      <div class="entry">
+        <div class="between"><b><%= value %></b><span class="small"><%= category %></span></div>
+        <div class="caption"><%= text %></div>
+      </div>
+    <% } %>
+    <% if (sections.includes("traits")) { %>
+      <h3>Traits</h3>
+      <% for (const {category, value, score, text} of traits) { %>
+        <div class="entry">
+          <div class="between">
+            <span><b><%= category %></b> · <%= value %></span>
+            <% if (Number.isFinite(score)) { %><b><%= Math.round(score * 100) %>%</b><% } %>
+          </div>
+          <% if (Number.isFinite(score)) { %><i class="mark"><i style="width:<%= score * 100 %>%"></i></i><% } %>
+          <div class="caption"><%= text %></div>
+        </div>
+      <% } %>
+    <% } %>
+  <% } %>
+<% } %>

@@ -1,0 +1,7 @@
+<% if (plugins["fortune"]) { %>
+<% if (plugins["fortune"].error) { %>
+<p class="error"><%= plugins["fortune"].error.message %></p>
+<% } else { %>
+<p><b><%= plugins.fortune.text %></b></p>
+<% } %>
+<% } %>

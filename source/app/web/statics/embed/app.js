@@ -32,7 +32,7 @@
           const {data: templates} = await axios.get("/.templates")
           templates.sort((a, b) => (a.name.startsWith("@") ^ b.name.startsWith("@")) ? (a.name.startsWith("@") ? 1 : -1) : a.name.localeCompare(b.name))
           this.templates.list = templates
-          this.templates.selected = templates[0]?.name || "classic"
+          this.templates.selected = templates.find(t => t.name === "classic" && t.enabled)?.name || templates.find(t => t.enabled)?.name || "classic"
         })(),
         //Plugins
         (async () => {
@@ -70,13 +70,10 @@
       ])
       //Generate placeholder
       this.mock({timeout: 200})
-      setInterval(() => {
-        const marker = document.querySelector("#metrics-end")
-        if (marker) {
-          this.mockresize()
-          marker.remove()
-        }
-      }, 100)
+    },
+    updated() {
+      //Switching back from Markdown or Action also recreates the preview.
+      this.mockresize()
     },
     components: {Prism: PrismComponent},
     //Watchers
@@ -163,6 +160,9 @@
           classic: "Classic template",
           terminal: "Terminal template",
           "modern-terminal": "Modern terminal template",
+          bento: "Bento",
+          cartridge: "Cartridge",
+          ticket: "Ticket",
           markdown: "(hidden)",
           repository: "(hidden)",
         },
@@ -306,20 +306,28 @@
       async mock({timeout = 600} = {}) {
         this.refresh()
         clearTimeout(this.templates.placeholder.timeout)
-        this.templates.placeholder.timeout = setTimeout(async () => {
-          this.templates.placeholder.image = await placeholder(this)
+        const preview = this.templates.placeholder
+        const request = setTimeout(async () => {
+          const image = await placeholder(this)
+          if (request !== preview.timeout) return
+          preview.image = image
           this.generated.content = ""
           this.generated.error = null
         }, timeout)
+        preview.timeout = request
       },
       //Resize mock image
-      mockresize() {
+      async mockresize() {
         const svg = document.querySelector(".preview .image svg")
-        if ((svg) && (svg.getAttribute("height") == 99999)) {
-          const height = svg.querySelector("#metrics-end")?.getBoundingClientRect()?.y - svg.getBoundingClientRect()?.y
-          if (Number.isFinite(height))
-            svg.setAttribute("height", height)
-        }
+        const marker = svg?.querySelector("#metrics-end")
+        if (!marker || svg.getAttribute("height") !== "99999") return
+        //Measure the same layout as the exported SVG, including embedded fonts.
+        await document.fonts.ready
+        await Promise.allSettled([...svg.querySelectorAll("img")].map(img => img.decode?.()))
+        if (!marker.isConnected) return
+        const height = marker.getBoundingClientRect().top - svg.getBoundingClientRect().top
+        svg.setAttribute("height", Math.max(1, Math.ceil(height)))
+        marker.remove()
       },
       //Generate metrics and flush cache
       async generate() {

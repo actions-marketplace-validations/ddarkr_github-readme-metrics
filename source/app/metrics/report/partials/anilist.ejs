@@ -1,0 +1,40 @@
+<% if (plugins.anilist) {
+  const {error, user, lists, sections, characters} = plugins.anilist
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else { %>
+    <b><%= user?.name %></b>
+    <% if (user?.genres?.length) { %><p class="caption">Favorite genres · <%= user.genres.join(", ") %></p><% } %>
+    <dl class="report-kv">
+      <% if (user?.stats?.anime) { %><dt>Anime watched</dt><dd><%= f(user.stats.anime.minutesWatched) %> minutes</dd><% } %>
+      <% if (user?.stats?.manga) { %><dt>Manga read</dt><dd><%= f(user.stats.manga.chaptersRead) %> chapters</dd><% } %>
+    </dl>
+    <% for (const [media, groups] of Object.entries(lists ?? {})) {
+      for (const section of sections) {
+        const items = groups[section]
+        if (!items?.length) continue
+    %>
+      <h3><%= {favorites: "Favorite " + media, watching: "Currently watching", reading: "Currently reading"}[section] || section %></h3>
+      <% for (const {name, type, release, status, scores, progress, released, genres} of items) { %>
+        <div class="entry">
+          <div class="between">
+            <b><%= name %></b>
+            <% if (scores?.community != null) { %><span class="small">Community score <%= scores.community %>%</span><% } %>
+          </div>
+          <div class="caption"><%= [type, release, status?.replaceAll("_", " ")].filter(Boolean).join(" · ") %></div>
+          <% if (progress != null || released) { %>
+            <div class="small">
+              <% if (Number.isFinite(progress)) { %>
+                <%= type === "ANIME" ? "Episode" : "Chapter" %> <%= progress %><% if (released) { %>/<%= released %><% } %>
+              <% } else { %><%= progress %> <%= released %><% } %>
+            </div>
+          <% } %>
+          <% if (genres?.length) { %><div class="small"><%= genres.join(", ") %></div><% } %>
+        </div>
+      <% } %>
+    <% } } %>
+    <% if (sections.includes("characters") && characters?.length) { %>
+      <h3>Favorite characters</h3><p><%= characters.map(character => character.name).join(", ") %></p>
+    <% } %>
+  <% } %>
+<% } %>

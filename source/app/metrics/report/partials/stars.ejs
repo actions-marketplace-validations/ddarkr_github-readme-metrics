@@ -1,0 +1,15 @@
+<% if (plugins.stars) {
+  const {error, repositories} = plugins.stars
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else if (!repositories?.length) { %>
+    <p class="empty">No recently starred repositories.</p>
+  <% } else { for (const {node} of repositories) { if (!node) continue %>
+    <div class="entry">
+      <div class="between">
+        <span><b><%= node.nameWithOwner || node.name %></b><% if (node.stargazerCount != null) { %> <span class="small">★ <%= f(node.stargazerCount) %></span><% } %></span>
+        <% if (node.primaryLanguage?.name) { %><span class="small"><i class="dot" style="background:<%= node.primaryLanguage.color || 'var(--a)' %>"></i><%= node.primaryLanguage.name %></span><% } %>
+      </div>
+    </div>
+  <% } } %>
+<% } %>

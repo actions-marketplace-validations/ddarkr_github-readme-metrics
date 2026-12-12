@@ -2,9 +2,10 @@ query BaseCalendar {
   user(login: "$login") {
     calendar:contributionsCollection(from: "$calendar.from", to: "$calendar.to") {
       contributionCalendar {
+        $calendar.summary
         weeks {
           contributionDays {
-            color
+            color $calendar.days
           }
         }
       }

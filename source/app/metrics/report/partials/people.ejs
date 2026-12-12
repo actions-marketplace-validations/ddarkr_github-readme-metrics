@@ -1,0 +1,25 @@
+<% if (plugins.people) {
+  const {error, types, size = 28} = plugins.people
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else {
+    const labels = {sponsorshipsAsMaintainer: "Sponsors", sponsorshipsAsSponsor: "Sponsoring", membersWithRole: "Members"}
+    for (const type of types) {
+      const people = plugins.people[type] ?? []
+      const columnWidth = Number(size) + (people.length <= 6 ? 132 : 94)
+  %>
+    <h3><%= labels[type] || type.charAt(0).toUpperCase() + type.slice(1) %> · <%= people.length %></h3>
+    <% if (!people.length) { %>
+      <p class="empty">No entries.</p>
+    <% } else { %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(45%,<%= columnWidth %>px),1fr));gap:9px 12px;font-size:12px;line-height:1.35">
+        <% for (const person of people) { %>
+          <div class="row">
+            <% if (person.avatar) { %><img src="<%= person.avatar %>" width="<%= size %>" height="<%= size %>" alt="" style="flex:none;border-radius:50%"/><% } %>
+            <span style="overflow-wrap:anywhere"><%= person.login || person.name %></span>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  <% } } %>
+<% } %>

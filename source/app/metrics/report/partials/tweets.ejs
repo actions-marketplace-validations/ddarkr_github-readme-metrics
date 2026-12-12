@@ -1,0 +1,21 @@
+<% if (plugins.tweets) {
+  const {error, username, profile, list} = plugins.tweets
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else { %>
+    <b>@<%= username %></b><% if (profile?.verified) { %> <span class="stat-status">Verified</span><% } %>
+    <% if (!profile) { %>
+      <p class="empty">Twitter username not found.</p>
+    <% } else if (!list?.length) { %>
+      <p class="empty">No recent tweets.</p>
+    <% } else { for (const tweet of list) { %>
+      <div class="entry">
+        <% if (tweet.createdAt) { %><div class="small"><%= tweet.createdAt %></div><% } %>
+        <div class="prose"><%- tweet.text %></div>
+        <% for (const attachment of (tweet.attachments ?? []).flat()) { %>
+          <% if (attachment.image) { %><img class="report-image" src="<%= attachment.image %>" alt="<%= attachment.title || '' %>"/><% } %>
+        <% } %>
+      </div>
+    <% } } %>
+  <% } %>
+<% } %>

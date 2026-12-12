@@ -149,19 +149,27 @@ for (const type of ["plugins", "templates"]) {
   }
 }
 
+//Repository plugin examples select the repository template by default.
+//Run the same example with each report template instead.
+const reports = ["bento", "cartridge", "ticket"]
+function example(template, input) {
+  return reports.includes(template) ? {...input, template} : input
+}
+
 //Tests run
 describe("GitHub Action", () =>
   describe.each([
     ["classic", {}],
     ["terminal", {}],
     ["modern-terminal", {}],
+    ...reports.map(name => [name, {}]),
     ["repository", {repo: "metrics"}],
   ])("Template : %s", (template, query) => {
     for (const [name, input, {skip = [], modes = [], timeout} = {}] of tests) {
       if ((skip.includes(template)) || ((modes.length) && (!modes.includes("action"))))
         test.skip(name, () => null)
       else
-        test(name, async () => expect(await action.run({template, base: "", query: JSON.stringify(query), plugins_errors_fatal: true, dryrun: true, use_mocked_data: true, verify: true, retries: 1, ...input})).toBe(true), timeout)
+        test(name, async () => expect(await action.run({template, base: "", query: JSON.stringify(query), plugins_errors_fatal: true, dryrun: true, use_mocked_data: true, verify: true, retries: 1, ...example(template, input)})).toBe(true), timeout)
     }
   }))
 
@@ -170,13 +178,14 @@ describe("Web instance", () =>
     ["classic", {}],
     ["terminal", {}],
     ["modern-terminal", {}],
+    ...reports.map(name => [name, {}]),
     ["repository", {repo: "metrics"}],
   ])("Template : %s", (template, query) => {
     for (const [name, input, {skip = [], modes = [], timeout} = {}] of tests) {
       if ((skip.includes(template)) || ((modes.length) && (!modes.includes("web"))))
         test.skip(name, () => null)
       else
-        test(name, async () => expect(await web.run({template, base: 0, ...query, plugins_errors_fatal: true, verify: true, ...input})).toBe(true), timeout)
+        test(name, async () => expect(await web.run({template, base: 0, ...query, plugins_errors_fatal: true, verify: true, ...example(template, input)})).toBe(true), timeout)
     }
   }))
 
@@ -185,13 +194,14 @@ describe("Web instance (placeholder)", () =>
     ["classic", {}],
     ["terminal", {}],
     ["modern-terminal", {}],
+    ...reports.map(name => [name, {}]),
   ])("Template : %s", (template, query) => {
     for (const [name, input, {skip = [], modes = [], timeout} = {}] of tests) {
-      if ((skip.includes(template)) || input.repo || ((modes.length) && (!modes.includes("placeholder"))))
+      if ((skip.includes(template)) || (input.repo && !reports.includes(template)) || ((modes.length) && (!modes.includes("placeholder"))))
         test.skip(name, () => null)
       else
         test(name, async () => {
-          const rendered = await placeholder.run({template, ...query, ...input})
+          const rendered = await placeholder.run({template, ...query, ...example(template, input)})
           expect(rendered).toMatch(/<svg\b/)
         }, timeout)
     }

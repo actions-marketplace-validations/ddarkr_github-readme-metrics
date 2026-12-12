@@ -1,0 +1,33 @@
+<% if (plugins.followup) {
+  const followup = plugins.followup
+  if (followup.error) { %>
+    <p class="error"><%= followup.error.message %></p>
+  <% } else { for (const name of followup.sections) {
+    const section = name === "repositories" ? followup : followup.user
+    if (!section) continue
+  %>
+    <% if (name === "user" || followup.sections.length > 1) { %><h3><%= name === "user" ? "Created by this user" : "On owned repositories" %></h3><% } %>
+    <% for (const [title, counts] of [["Issues", section.issues], ["Pull requests", section.pr]]) {
+      if (!counts) continue
+      const groups = [counts]
+      if (followup.indepth && counts.collaborators) groups.push(counts.collaborators)
+      for (const [i, {closed, merged, open, drafts, skipped}] of groups.entries()) {
+        const segments = [(closed ?? 0) + (merged ?? 0), open, drafts, skipped]
+    %>
+      <div class="between">
+        <b><%= i ? "Self + collaborators" : title %></b>
+        <span class="small"><%= open %> open</span>
+      </div>
+      <div class="strip" aria-hidden="true">
+        <% for (const [j, count] of segments.entries()) { if (!(count > 0)) continue %>
+          <i style="flex:<%= count %>;background:var(--<%= 'abcd'[j] %>)"></i>
+        <% } %>
+      </div>
+      <p class="small">
+        <i class="dot" style="background:var(--a)"></i><%= closed %> closed<% if (merged != null) { %> · <%= merged %> merged<% } %>
+        <% if (drafts) { %> · <i class="dot" style="background:var(--c)"></i><%= drafts %> drafts<% } %>
+        <% if (skipped) { %> · <i class="dot" style="background:var(--d)"></i><%= skipped %> skipped<% } %>
+      </p>
+    <% } } %>
+  <% } } %>
+<% } %>

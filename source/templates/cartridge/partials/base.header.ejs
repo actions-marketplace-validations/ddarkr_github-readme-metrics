@@ -1,0 +1,49 @@
+<% if (base.header) {
+  const facts = q.repo ? [
+    ["Contributors", typeof repo === "undefined" ? null : repo?.contributors?.totalCount],
+    ["Stars", computed.repositories.stargazers],
+    ["Forks", computed.repositories.forks],
+  ] : [
+    ["Repositories", user.repositories?.totalCount],
+    ["Stars", computed.repositories.stargazers],
+    account === "organization" ? ["Members", user.membersWithRole?.totalCount] : ["Followers", user.followers?.totalCount],
+  ]
+  const calendar = user.calendar?.contributionCalendar
+  // GitHub's Sunday-aligned calendar can split 52 rolling weeks over 53 rows.
+  const days = !q.repo && account === "user" ? (calendar?.weeks ?? []).flatMap(week => week.contributionDays).slice(-52 * 7) : []
+  const counts = days.map(day => day.contributionCount)
+  const weekly = []
+  if (counts.every(Number.isFinite)) {
+    for (let start = 0; start < counts.length; start += 7)
+      weekly.push(counts.slice(start, start + 7).reduce((sum, n) => sum + n, 0))
+  }
+  const peak = Math.max(1, ...weekly)
+  const total = weekly.length ? weekly.reduce((sum, n) => sum + n, 0) : calendar?.totalContributions
+%>
+<div class="scene">
+  <%- await include('partials/_landscape.ejs') %>
+  <h1 class="<%= user.login.length > 10 ? 'long' : '' %>"><%= user.login %></h1>
+</div>
+<div class="game">
+  <% if (q.repo) { %>
+    <div class="repository-name"><%= user.login %>/<%= q.repo %></div>
+  <% } else if (account === "user" && Number.isFinite(total)) { %>
+    <div class="total">
+      <b><%= total.toLocaleString("en-US") %></b> contribution<%= s(total) %>
+      <% if (weekly.length) { %><small><%= days.length % 7 ? days.length + " day" + s(days.length) : weekly.length + " week" + s(weekly.length) %></small><% } %>
+    </div>
+    <% if (weekly.length) { %>
+    <div class="xp" aria-label="Contributions by week">
+      <% for (const value of weekly) { %>
+        <i title="<%= value %> contribution<%= s(value) %>" style="height:<%= value ? Math.max(1, Math.round(value * 8 / peak)) * 5 : 0 %>px"></i>
+      <% } %>
+    </div>
+    <% } %>
+  <% } %>
+  <div class="facts<%= facts.some(([, value]) => value >= 10000000) ? ' large-counts' : '' %>">
+    <% for (const [label, value] of facts) { %>
+      <div><span><%= label %></span><b><%= Number.isFinite(value) ? value.toLocaleString("en-US") : "—" %></b></div>
+    <% } %>
+  </div>
+</div>
+<% } %>

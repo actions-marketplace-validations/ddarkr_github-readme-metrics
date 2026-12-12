@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="<%= large ? 740 : columns ? '100%' : 480 %>" height="99999" class="metrics-bento <%= large ? 'large' : columns ? 'columns' : '' %> <%= animated ? '' : 'no-animations' %>" role="img" aria-labelledby="report-title">
+  <title id="report-title">Metrics report for <%= q.repo ? user.login + '/' + q.repo : user.name || user.login %></title>
+  <defs><style><%= fonts %></style></defs>
+  <style data-optimizable="true"><%- style %></style>
+  <style><%= extras.css %></style>
+  <foreignObject x="0" y="0" width="100%" height="100%">
+    <main xmlns="http://www.w3.org/1999/xhtml" class="bento" lang="en">
+      <% for (const {warning} of warnings) { %><p class="warnings"><%= warning.message %></p><% } %>
+      <% for (const {error} of errors) { %><p class="error"><%= error.message %></p><% } %>
+      <%
+        const compact = new Set(["gists", "traffic", "support"])
+        if (!plugins.discussions?.display?.categories) compact.add("discussions")
+        const pair = (left, right) => {
+          if (compact.has(left) && compact.has(right)) return true
+          if (!(left === "languages" && right === "habits" || left === "habits" && right === "languages")) return false
+          const {languages, habits} = plugins
+          if (languages.error || habits.error || !habits.commits?.fetched || Array.isArray(habits.charts)) return false
+          const count = languages.sections.reduce((n, section) =>
+            n + ((section === "most-used" ? languages.favorites : languages.recent)?.length || 0), 0)
+          return habits.charts ? count >= 3 && count <= 12 : count > 0 && count <= 6
+        }
+        const rows = []
+        for (const partial of partials) {
+          const content = (await include('partials/' + partial + '.ejs')).trim()
+          if (!content) continue
+          const previous = rows.at(-1)
+          if (previous?.length === 1 && pair(previous[0].partial, partial))
+            previous.push({partial, content})
+          else
+            rows.push([{partial, content}])
+        }
+        for (const row of rows) {
+      %>
+        <div class="bento-row <%= row.length === 2 && row.some(block => block.partial === "habits") && plugins.habits.charts ? "chart-pair" : "" %>">
+          <% for (const {partial, content} of row) { const header = partial === "base.header" %>
+            <section data-partial="<%= partial %>" class="<%= header ? 'hero' : 'card' %>" aria-labelledby="bento-<%= partial %>">
+              <% if (!header) { %>
+                <h2 id="bento-<%= partial %>">
+                  <%- await include('partials/_icon.ejs', {name: partial}) %>
+                  <span><%- await include('partials/_title.ejs', {partial}) %></span>
+                </h2>
+              <% } %>
+              <div class="report-content"><%- content %></div>
+            </section>
+          <% } %>
+        </div>
+      <% } %>
+      <% if (base.metadata) { %>
+        <footer><span><%= q.repo ? user.login + '/' + q.repo : '@' + user.login %></span><span><%= meta.generated %></span></footer>
+      <% } %>
+    </main>
+    <div xmlns="http://www.w3.org/1999/xhtml" id="metrics-end"></div>
+  </foreignObject>
+</svg>

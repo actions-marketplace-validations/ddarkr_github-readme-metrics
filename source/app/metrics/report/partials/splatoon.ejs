@@ -1,0 +1,34 @@
+<% if (plugins["splatoon"]) { %>
+<% if (plugins["splatoon"].error) { %>
+<p class="error"><%= plugins["splatoon"].error.message %></p>
+<% } else { %>
+<% const player = plugins.splatoon.player %>
+<% if (plugins.splatoon.sections.includes("player")) { %>
+<p class="identity"><%= player.name %></p><p><%= player.byname %></p><p class="report-subtitle">Playing since <%= f.date(new Date(player.started), {date:true, timeZone:config.timezone?.name}) %></p>
+<p><%= player.equipment.weapon.name %> · <%= player.equipment.sub.name %> · <%= player.equipment.special.name %></p>
+<ul class="report-list"><% for (const gear of player.equipment.gears) { %><li><%= gear.name %><p class="report-subtitle"><%= gear.abilities.map(({name}) => name).join(", ") %></p></li><% } %></ul>
+<% } %>
+<% if (plugins.splatoon.sections.includes("versus")) { %>
+<h3>Versus</h3><p>Level <%= player.level %> · rank <%= player.rank.current %> · <%= player.battles.wins %> wins · <%= f(player.painted) %> points inked</p>
+<% if (plugins.splatoon.vs.matches.length) { %><ul class="report-list">
+<% for (const match of plugins.splatoon.vs.matches) { const self = match.teams.flatMap(({players}) => players).find(({self}) => self) %>
+<li><b><%= match.result %> · <%= match.mode.name %></b><p><%= match.stage.name %><% if (match.rank) { %> · rank <%= match.rank %><% } %></p><p class="report-subtitle"><%= f.date(new Date(match.date), {date:true, time:true, timeZone:config.timezone?.name}) %></p>
+<p>Score: <%= match.teams.map(({score}) => score == null ? "Unavailable" : score).join(" / ") %><% if (match.knockout) { %> · knockout <%= match.knockout %><% } %></p>
+<% if (self) { %><p><%= self.result.kill %> kills · <%= self.result.assist %> assists · <%= self.result.death %> deaths · <%= self.result.special %> specials · <%= self.result.paint %> points inked</p><p><%= self.weapon.name %></p><% } %>
+<% if (match.awards.length) { %><p class="report-subtitle"><%= match.awards.map(({name}) => name).join(" · ") %></p><% } %>
+</li><% } %></ul><% } else { %><p class="empty">No versus matches in the selected history.</p><% } %>
+<% } %>
+<% if (plugins.splatoon.sections.includes("salmon-run")) { %>
+<h3>Salmon run</h3><p><%= player.salmon.grade.name %> +<%= player.salmon.grade.points %> · <%= player.salmon.played %> shifts · <%= f(player.salmon.points) %> points</p>
+<p><%= player.salmon.eggs.regular %> eggs · <%= player.salmon.eggs.golden %> golden eggs · <%= player.salmon.rescues %> rescues</p>
+<% if (plugins.splatoon.salmon.matches.length) { %><ul class="report-list">
+<% for (const match of plugins.splatoon.salmon.matches) { %><li><b><%= match.stage.name %></b><p class="report-subtitle"><%= f.date(new Date(match.date), {date:true, time:true, timeZone:config.timezone?.name}) %></p>
+<p>Hazard <%= match.hazard %>% · <%= match.eggs.regular %> eggs · <%= match.eggs.golden %> golden eggs · <%= match.rescues %> rescues · <%= match.rescued %> times rescued</p>
+<p><%= match.waves.map(({delivered, quota}, index) => `Wave ${index + 1}: ${delivered}/${quota}`).join(" · ") %></p>
+<% if (match.boss) { %><p><%= match.boss.name %> · <%= match.boss.defeated ? "defeated" : "not defeated" %></p><% } %>
+<p><%= match.weapons.map(({name}) => name).join(" · ") %> · <%= match.special.name %></p>
+<p class="report-subtitle"><%= match.defeated.filter(({count}) => count).map(({name, count}) => `${name} ×${count}`).join(" · ") %></p>
+</li><% } %></ul><% } else { %><p class="empty">No Salmon run shifts in the selected history.</p><% } %>
+<% } %>
+<% } %>
+<% } %>

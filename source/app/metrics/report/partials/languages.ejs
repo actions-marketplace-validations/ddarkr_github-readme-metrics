@@ -1,0 +1,46 @@
+<% if (plugins.languages) {
+  const languages = plugins.languages
+  if (languages.error) { %>
+    <p class="error"><%= languages.error.message %></p>
+  <% } else {
+    const details = languages.details ?? []
+    for (const section of languages.sections) {
+      const recent = section === "recently-used"
+      const list = (recent ? languages.recent : languages.favorites) ?? []
+      const stats = recent ? languages["stats.recent"] : languages
+      const custom = q["languages.colors"] && String(q["languages.colors"]) !== "github"
+      const paint = (color, i) => {
+        if (custom && /^(?:#[\da-f]{3,8}|[a-z]+)$/i.test(color ?? "")) return color
+        const tint = `var(--${"abcd"[i % 4]})`
+        return i < 4 ? tint : `color-mix(in srgb, ${tint} 68%, var(--ink))`
+      }
+  %>
+    <% if (recent || languages.sections.length > 1) { %><h3><%= recent ? "Recently used" : "Most used" %></h3><% } %>
+    <% if (list.length) { %>
+      <div class="langset">
+        <div class="dist" aria-hidden="true">
+          <% for (const [i, {value, color}] of list.entries()) { if (!(value > 0)) continue %>
+            <i style="flex:<%= value %>;background:<%= paint(color, i) %>"></i>
+          <% } %>
+        </div>
+        <div class="legend">
+          <% for (const [i, {name, value, color, lines, size}] of list.entries()) { %>
+            <div class="between" style="--share:<%= Number.isFinite(value) ? Math.max(0, Math.min(1, value)) * 100 : 0 %>%;--swatch:<%= paint(color, i) %>">
+              <span><i class="dot" style="background:var(--swatch)"></i><%= name %>
+                <% if (details.includes("lines") && Number.isFinite(lines)) { %><span class="small"> · <%= f(lines) %> lines</span><% } %>
+                <% if (details.includes("bytes-size") && Number.isFinite(size)) { %><span class="small"> · <%= f.bytes(size) %></span><% } %>
+              </span>
+              <% if (Number.isFinite(value)) { %><b class="right"><%= details.includes("percentage") ? f.percentage(value) : Math.round(value * 100) + "%" %></b><% } %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+      <% if (!recent && languages.unique != null) { %><p class="report-subtitle"><%= languages.unique %> unique languages</p><% } %>
+      <% if ((recent || languages.indepth) && stats?.total != null) { %>
+        <p class="report-subtitle">Estimated from <%= f.bytes(stats.total) %><% if (stats.files != null) { %>, <%= stats.files %> files<% } %><% if (stats.commits != null) { %> and <%= stats.commits %> commits<% } %><% if (recent && (stats.latest ?? stats.days) != null) { %> over <%= stats.latest ?? stats.days %> days<% } %>.</p>
+      <% } %>
+    <% } else { %><p class="empty">No languages matching the configured filters.</p><% } %>
+    <% if (!recent && languages.verified?.signature) { %><p class="report-subtitle"><%= languages.verified.signature %> GPG-verified commits</p><% } %>
+    <% if (stats?.partial?.global || stats?.partial?.repositories) { %><p class="warnings">Some repositories or commits could not be processed.</p><% } %>
+  <% } } %>
+<% } %>

@@ -6,7 +6,7 @@ import yaml from "js-yaml"
 import path from "path"
 import url from "url"
 import util from "util"
-import metadata from "./metadata.mjs"
+import metadata, {templateViews} from "./metadata.mjs"
 
 //Templates and plugins
 const Templates = {}
@@ -153,7 +153,8 @@ export default async function({log = true, sandbox = false, community = {}, extr
     const files = ["image.svg", "style.css", "fonts.css"].map(file => path.join(__templates, fs.existsSync(path.join(directory, file)) ? name : "classic", file))
     const [image, style, fonts] = await Promise.all(files.map(async file => `${await fs.promises.readFile(file)}`))
     const partials = JSON.parse(`${await fs.promises.readFile(path.join(directory, "partials/_.json"))}`)
-    conf.templates[name] = {image, style, fonts, partials, views: [directory]}
+    const views = templateViews(__templates, name)
+    conf.templates[name] = {image, style, fonts, partials, views}
 
     //Cache templates scripts
     Templates[name] = await (async () => {
@@ -170,7 +171,7 @@ export default async function({log = true, sandbox = false, community = {}, extr
           const [image, style, fonts] = files.map(file => `${fs.readFileSync(file)}`)
           const partials = JSON.parse(`${fs.readFileSync(path.join(directory, "partials/_.json"))}`)
           logger(`metrics/setup > reload template [${name}] > success`)
-          return {image, style, fonts, partials, views: [directory]}
+          return {image, style, fonts, partials, views}
         },
       })
     }

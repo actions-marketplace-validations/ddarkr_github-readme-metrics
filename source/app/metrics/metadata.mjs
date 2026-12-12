@@ -11,6 +11,26 @@ const categories = ["core", "github", "social", "community"]
 //Environment
 const env = {ghactions: `${process.env.GITHUB_ACTIONS}` === "true"}
 
+export const reportTemplates = ["bento", "cartridge", "ticket"]
+
+//Local template files override the shared report content.
+export function templateViews(directory, name) {
+  const views = [path.join(directory, name)]
+  if (reportTemplates.includes(name))
+    views.push(path.join(directory, "../app/metrics/report"))
+  return views
+}
+
+async function templatePartials(directory, name) {
+  const files = []
+  for (const view of templateViews(directory, name)) {
+    const partials = path.join(view, "partials")
+    if (fs.existsSync(partials) && (await fs.promises.lstat(partials)).isDirectory())
+      files.push(...await fs.promises.readdir(partials))
+  }
+  return files
+}
+
 /**Metadata descriptor parser */
 export default async function metadata({log = true} = {}) {
   //Paths
@@ -401,11 +421,8 @@ metadata.plugin = async function({__plugins, __templates, name, logger}) {
         if (!(await fs.promises.lstat(path.join(__templates, template))).isDirectory())
           continue
         templates[template] = yaml.load(`${await fs.promises.readFile(path.join(__templates, template, "metadata.yml"), "utf-8")}`)
-        const partials = path.join(__templates, template, "partials")
-        if ((fs.existsSync(partials)) && ((await fs.promises.lstat(partials)).isDirectory())) {
-          const supported = [...await fs.promises.readdir(partials)]
-          compatibility[template] = !!supported.filter(id => id.match(new RegExp(`^${name}(?:[.][\\s\\S]+)?[.]ejs$`))).length
-        }
+        const supported = await templatePartials(__templates, template)
+        compatibility[template] = supported.some(id => id === `${name}.ejs` || (id.startsWith(`${name}.`) && id.endsWith(".ejs")))
       }
 
       //Header table
@@ -534,14 +551,11 @@ metadata.template = async function({__templates, name, plugins}) {
     const meta = yaml.load(raw) ?? {}
 
     //Compatibility
-    const partials = path.join(__templates, name, "partials")
     const compatibility = Object.fromEntries(Object.entries(plugins).map(([key]) => [key, false]))
-    if ((fs.existsSync(partials)) && ((await fs.promises.lstat(partials)).isDirectory())) {
-      for (let plugin of await fs.promises.readdir(partials)) {
-        plugin = plugin.match(/(?<plugin>^[\s\S]+(?=[.]ejs$))/)?.groups?.plugin ?? null
-        if (plugin in compatibility)
-          compatibility[plugin] = true
-      }
+    for (const file of await templatePartials(__templates, name)) {
+      const plugin = file.match(/^(.*)[.]ejs$/)?.[1]
+      if (plugin in compatibility)
+        compatibility[plugin] = true
     }
 
     //Header table

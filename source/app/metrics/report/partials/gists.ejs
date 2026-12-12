@@ -1,0 +1,15 @@
+<% if (plugins.gists) { %>
+
+  <% if (plugins.gists.error) { -%>
+    <span class="error"><%= plugins.gists.error.message %></span>
+  <% } else { -%>
+    <div class="report-kv">
+      <span class="report-kv__key">Gists</span><span class="report-kv__value"><b><%= plugins.gists.totalCount %></b></span>
+      <span class="report-kv__key">Files</span><span class="report-kv__value"><%= plugins.gists.files %></span>
+      <span class="report-kv__key">Comments</span><span class="report-kv__value"><%= plugins.gists.comments %></span>
+      <span class="report-kv__key">Stars</span><span class="report-kv__value"><%= plugins.gists.stargazers %></span>
+      <span class="report-kv__key">Forks</span><span class="report-kv__value"><%= plugins.gists.forks %></span>
+    </div>
+  <% } -%>
+
+<% } %>

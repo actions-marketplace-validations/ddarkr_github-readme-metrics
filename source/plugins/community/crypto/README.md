@@ -13,6 +13,9 @@
       <ul>
         <li><a href="/source/templates/classic/README.md"><code>📗 Classic template</code></a></li>
         <li><a href="/source/templates/repository/README.md"><code>📘 Repository template</code></a></li>
+        <li><a href="/source/templates/bento/README.md"><code>Bento</code></a></li>
+        <li><a href="/source/templates/cartridge/README.md"><code>Cartridge</code></a></li>
+        <li><a href="/source/templates/ticket/README.md"><code>Ticket</code></a></li>
       </ul>
     </td>
   </tr>

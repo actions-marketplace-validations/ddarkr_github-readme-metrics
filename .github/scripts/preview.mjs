@@ -6,7 +6,6 @@ import setup from "../../source/app/metrics/setup.mjs"
 
 //Paths
 const __metrics = paths.join(paths.dirname(url.fileURLToPath(import.meta.url)), "../..")
-const __templates = paths.join(paths.join(__metrics, "source/templates/"))
 const __node_modules = paths.join(paths.join(__metrics, "node_modules"))
 const __web = paths.join(paths.join(__metrics, "source/app/web/statics"))
 
@@ -44,11 +43,13 @@ fs.writeFile(paths.join(__preview, ".plugins.metadata"), JSON.stringify(metadata
 fs.writeFile(paths.join(__preview, ".templates__"), JSON.stringify(templates))
 for (const template in conf.templates) {
   fs.writeFile(paths.join(__preview_templates_, template), JSON.stringify(conf.templates[template]))
-  const __partials = paths.join(__templates, template, "partials")
   const __preview_partials = paths.join(__preview_templates, template, "partials")
   await fs.mkdir(__preview_partials, {recursive: true})
-  for (const file of await fs.readdir(__partials))
-    fs.copyFile(paths.join(__partials, file), paths.join(__preview_partials, file))
+  for (const view of [...conf.templates[template].views].reverse()) {
+    const __partials = paths.join(view, "partials")
+    for (const file of await fs.readdir(__partials))
+      await fs.copyFile(paths.join(__partials, file), paths.join(__preview_partials, file))
+  }
 }
 //Styles
 fs.copyFile(paths.join(__web, "style.css"), paths.join(__preview_css, "style.css"))

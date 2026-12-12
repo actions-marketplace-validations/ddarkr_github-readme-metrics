@@ -1,0 +1,24 @@
+<%
+  const paths = {
+    location: "M12 22s7-7 7-13a7 7 0 1 0-14 0c0 6 7 13 7 13ZM12 7a2 2 0 1 0 .01 0",
+    star: "M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1z",
+    person: "M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM3 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2",
+    repositories: "M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 1 0 0 4h12M9 7h6",
+    languages: "M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18",
+    habits: "M12 3a9 9 0 1 0 .01 0M12 7v5l4 2",
+    activity: "M2 12h5l3-9 4 18 3-9h5",
+    lines: "M3 20h18M6 16V8m6 8V3m6 13v-5",
+    music: "M9 17V6l11-3v12M9 17a3 3 0 1 1-3-3h3m11 1a3 3 0 1 1-3-3h3",
+    discussions: "M3 4h18v13H9l-6 4ZM8 9h8m-8 4h5",
+    fork: "M6 7v6q0 3 6 3t6-3V7m-6 9v2M6 3a2 2 0 1 0 .01 0M18 3a2 2 0 1 0 .01 0m-6 15a2 2 0 1 0 .01 0",
+    calendar: "M3 5h18v16H3ZM8 3v4m8-4v4M3 10h18",
+  }
+  const alias = {
+    "base.activity+community": "activity", "base.repositories": "repositories",
+    stars: "star", stargazers: "star", starlists: "star", achievements: "star",
+    contributors: "person", people: "person", sponsors: "person", sponsorships: "person",
+    posts: "repositories", rss: "repositories", code: "languages", wakatime: "habits",
+    isocalendar: "calendar", followup: "fork", tweets: "discussions",
+  }
+%>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="<%= paths[alias[name] || name] || paths.lines %>"/></svg>

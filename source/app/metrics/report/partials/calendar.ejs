@@ -1,0 +1,19 @@
+<% if (plugins["calendar"]) { %>
+<% if (plugins["calendar"].error) { %>
+<p class="error"><%= plugins["calendar"].error.message %></p>
+<% } else { let total = 0; let peak = 0; const years = []; for (const {year, weeks} of plugins.calendar.years) { let yearTotal = 0; for (const {contributionDays} of weeks) { for (const {contributionCount} of contributionDays) yearTotal += contributionCount; } total += yearTotal; peak = Math.max(peak, yearTotal); years.push({year, total: yearTotal}); } %>
+<% if (years.length) { %>
+<dl class="report-kv">
+<dt>Total contributions</dt><dd><%= f(total) %></dd>
+</dl>
+<table class="stat-table stat-table--calendar">
+<thead><tr><th scope="col">Year</th><th scope="col" class="stat-number">Contributions</th><% if (peak) { %><th scope="col">Relative to peak</th><% } %></tr></thead>
+<tbody>
+<% for (const {year, total: yearTotal} of years) { const filled = peak ? Math.round((yearTotal / peak) * 100) : 0; %>
+<tr><th scope="row"><%= year %></th><td class="stat-number"><%= f(yearTotal) %></td><% if (peak) { %><td><i class="mark" aria-hidden="true"><i style="width:<%= filled %>%"></i></i></td><% } %></tr>
+<% } %>
+</tbody>
+</table>
+<% } else { %><p class="empty">No contribution history available.</p><% } %>
+<% } %>
+<% } %>

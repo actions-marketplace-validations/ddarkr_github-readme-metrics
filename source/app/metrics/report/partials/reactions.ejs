@@ -1,0 +1,20 @@
+<% if (plugins.reactions) {
+  const {error, total, comments, list, details} = plugins.reactions
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else { %>
+    <p><%= total %> reactions from <%= comments %> comments</p>
+    <% if (total) {
+      const labels = {HEART:"Heart", THUMBS_UP:"Thumbs up", THUMBS_DOWN:"Thumbs down", LAUGH:"Laugh", CONFUSED:"Confused", EYES:"Eyes", ROCKET:"Rocket", HOORAY:"Hooray"}
+      for (const [key, label] of Object.entries(labels)) {
+        const {value, score, percentage} = list[key] || {}
+        if (value == null) continue
+    %>
+      <div class="between">
+        <span><%= label %></span>
+        <span class="small"><%= details.map(detail => detail === "count" ? f(value) : f.percentage(percentage)).join(" · ") %></span>
+      </div>
+      <i class="mark" title="<%= value %>"><i style="width:<%= (score ?? percentage) * 100 %>%"></i></i>
+    <% } } %>
+  <% } %>
+<% } %>

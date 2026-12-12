@@ -1,0 +1,13 @@
+<% if (plugins.crypto) {
+  const {error, symbol, current_price, precision, vs_currency, days, price_change_percentage_24h, chart} = plugins.crypto
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else { %>
+    <dl class="report-kv">
+      <dt><%= symbol?.toUpperCase() %> price</dt><dd><%= current_price.toFixed(precision) %> <%= vs_currency?.toUpperCase() %></dd>
+      <dt>Days tracked</dt><dd><%= days %></dd>
+      <dt>24h change</dt><dd><%= Number.isFinite(price_change_percentage_24h) ? price_change_percentage_24h.toFixed(2) + "%" : "Unavailable" %></dd>
+    </dl>
+    <% if (chart) { %><%- await include('partials/_chart.ejs', {chart}) %><% } %>
+  <% } %>
+<% } %>

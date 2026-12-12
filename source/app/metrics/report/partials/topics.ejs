@@ -1,0 +1,18 @@
+<% if (plugins.topics) {
+  const {error, list, type} = plugins.topics
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else if (!list?.length) { %>
+    <p class="empty">No topics found.</p>
+  <% } else { %>
+    <div class="tags">
+      <% for (const {name, icon, description} of list) { %>
+        <% if (type === "icons" && icon) { %>
+          <img src="<%= icon %>" width="24" height="24" alt="<%= name %>" title="<%= name %>"/>
+        <% } else { %>
+          <span title="<%= description || name %>">#<%= name.toLowerCase() %></span>
+        <% } %>
+      <% } %>
+    </div>
+  <% } %>
+<% } %>

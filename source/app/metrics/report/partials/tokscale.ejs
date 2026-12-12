@@ -1,0 +1,35 @@
+<% if (plugins.tokscale) {
+  const {error, sections, user, stats, models, lastSubmit} = plugins.tokscale
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else { %>
+    <% if (sections.includes("overview")) { %>
+      <div class="between">
+        <b class="num"><%= stats.totalTokens == null ? "Unavailable" : f(stats.totalTokens) %></b>
+        <span class="small">Tokens<% if (stats.activeDays != null) { %> · <%= f(stats.activeDays) %> active day<%= s(stats.activeDays) %><% } %></span>
+      </div>
+      <p class="report-subtitle">
+        <%= user.username %> · <%= user.rank == null ? "Unranked" : "#" + user.rank %>
+        <% if (stats.totalCost != null) { %> · $<%= stats.totalCost.toFixed(2) %><% } %>
+        <% if (stats.submissionCount != null) { %> · <%= f(stats.submissionCount) %> submission<%= s(stats.submissionCount) %><% } %>
+      </p>
+    <% } %>
+    <% if (sections.includes("models")) { %>
+      <% if (models?.length) { %>
+        <div class="tokens">
+          <strong>Model</strong><strong>Tokens</strong><strong>Share</strong>
+          <% for (const {name, tokens, percentage, cost} of models) { %>
+            <span><%= name %>
+              <% if (Number.isFinite(percentage)) { %><i class="mark"><i style="width:<%= percentage * 100 %>%"></i></i><% } %>
+            </span>
+            <span><%= tokens == null ? "—" : f(tokens) %><% if (cost != null) { %><br/><span class="small">$<%= cost.toFixed(2) %></span><% } %></span>
+            <b><%= Number.isFinite(percentage) ? f.percentage(percentage) : "—" %></b>
+          <% } %>
+        </div>
+      <% } else { %><p class="empty">No model usage available.</p><% } %>
+    <% } %>
+    <% if (sections.includes("recent")) { %>
+      <p class="report-subtitle"><% if (lastSubmit) { %>Last submission <%= f.date(new Date(lastSubmit), {date:true, timeZone:config.timezone?.name}) %><% } else { %>No submissions yet.<% } %></p>
+    <% } %>
+  <% } %>
+<% } %>

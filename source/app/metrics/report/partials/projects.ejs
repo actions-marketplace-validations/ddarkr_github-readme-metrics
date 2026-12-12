@@ -1,0 +1,18 @@
+<% if (plugins["projects"]) { %>
+<% if (plugins["projects"].error) { %>
+<p class="error"><%= plugins["projects"].error.message %></p>
+<% } else { %>
+<div class="report-kv"><span class="report-kv__key">Projects</span><span class="report-kv__value stat-number"><%= plugins.projects.totalCount %></span></div>
+<% if (plugins.projects.list.length) { %>
+<ul class="report-list">
+<% for (const {name, updated, description, progress, items = []} of plugins.projects.list) { %>
+<li><div><%= name %> <span class="stat-status">updated <%= updated %></span></div>
+<% if (plugins.projects.descriptions && description) { %><div class="stat-detail"><%= description %></div><% } %>
+<% if (progress.enabled) { %><div class="stat-detail"><span class="stat-status"><%= progress.done %> done</span> <span class="stat-status"><%= progress.doing %> in progress</span> <span class="stat-status"><%= progress.todo %> to do</span></div><% } %>
+<% if (items.length) { %><ul class="report-list"><% for (const {type, text} of items) { %><li><span class="stat-status"><%= type.toLowerCase().replaceAll("_", " ") %></span> <%= text %></li><% } %></ul><% } %>
+</li>
+<% } %>
+</ul>
+<% } else { %><p class="empty">No projects matching the configured selection.</p><% } %>
+<% } %>
+<% } %>

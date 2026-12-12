@@ -1,0 +1,62 @@
+<% if (plugins.habits) {
+  const {error, commits, facts, charts, trim, indents, lines, linguist} = plugins.habits
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else if (!commits?.fetched) { %>
+    <p class="empty">No recent push events matching the configured filters.</p>
+  <% } else {
+    const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    const hourLabel = index => String(index).padStart(2, "0")
+    for (const hourly of [true, false]) {
+      const counts = hourly ? commits.hours : commits.days
+      if (!charts || !(counts?.max > 0)) continue
+      const indices = Array.from({length: hourly ? 24 : 7}, (_, i) => i)
+      if (hourly && trim) {
+        while (indices.length && !counts[indices[0]]) indices.shift()
+        while (indices.length && !counts[indices.at(-1)]) indices.pop()
+      }
+      const ticks = hourly ? indices.filter(i => i === indices[0] || i === indices.at(-1) || i % 6 === 0).map(hourLabel) : weekdays
+      const graph = Array.isArray(charts) && charts[hourly ? 0 : 1]
+    %>
+      <div class="<%= hourly ? 'habit-hours' : 'habit-days' %>">
+        <div class="hours">
+          <span><%= hourly ? facts ? "Peak time" : "Hourly pushes" : "Weekday" %></span>
+          <% if (facts && hourly && commits.hour != null && !Number.isNaN(commits.hour)) { %>
+            <b><%= hourLabel(commits.hour) %>:00 <%= config.timezone?.name %></b>
+          <% } else if (facts && !hourly && commits.day) { %><b><%= commits.day %></b><% } %>
+        </div>
+        <% if (graph) { %>
+          <%- await include('partials/_chart.ejs', {chart: graph}) %>
+        <% } else { %>
+          <div class="chart">
+            <% for (const index of indices) {
+              const count = counts[index] ?? 0
+              const label = hourly ? hourLabel(index) + ":00" : weekdays[index]
+            %>
+              <i class="<%= count === counts.max ? 'peak' : '' %>" style="height:<%= count / counts.max * 100 %>%" title="<%= label %> · <%= count %> pushes"></i>
+            <% } %>
+          </div>
+          <div class="months"><% for (const tick of ticks) { %><span><%= tick %></span><% } %></div>
+        <% } %>
+      </div>
+    <% } %>
+    <% if (facts) { %>
+      <dl class="report-kv">
+        <% if (!charts && commits.hour != null && !Number.isNaN(commits.hour)) { %><dt>Peak time</dt><dd><%= hourLabel(commits.hour) %>:00 <%= config.timezone?.name %></dd><% } %>
+        <% if (!charts && commits.day) { %><dt>Most active day</dt><dd><%= commits.day %></dd><% } %>
+        <% if (indents?.style) { %><dt>Indentation</dt><dd><%= indents.style %></dd><% } %>
+        <% if (Number.isFinite(lines?.average?.chars)) { %><dt>Average line</dt><dd><%= f(lines.average.chars, {fixed:1}) %> characters</dd><% } %>
+      </dl>
+    <% } %>
+    <% if (charts && linguist?.available) { %>
+      <h3>Recent languages</h3>
+      <% if (Array.isArray(charts) && charts[2]) { %><%- await include('partials/_chart.ejs', {chart: charts[2]}) %><% } %>
+      <div class="legend">
+        <% for (const [name, value] of linguist.ordered) { if (!Number.isFinite(value)) continue %>
+          <div class="between"><span><%= name %></span><b><%= f.percentage(value) %></b></div>
+        <% } %>
+      </div>
+    <% } %>
+    <p class="report-subtitle"><%= f(commits.fetched) %> push event<%= s(commits.fetched) %> analyzed</p>
+  <% } %>
+<% } %>

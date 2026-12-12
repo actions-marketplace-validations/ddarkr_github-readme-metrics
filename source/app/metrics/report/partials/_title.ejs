@@ -1,0 +1,27 @@
+<%
+  const titles = {
+    "base.header": q.repo ? "Repository" : account === "organization" ? "Organization" : "Profile",
+    "base.activity+community": base.activity && base.community ? "Activity and community" : base.activity ? "Activity" : "Community",
+    "base.repositories": q.repo ? "Repository statistics" : "Repositories",
+    "16personalities": "Personality",
+    activity: "Recent activity",
+    anilist: "AniList",
+    calendar: "Contribution history",
+    followup: "Issues & PRs",
+    habits: "Push habits",
+    isocalendar: "Contribution streaks",
+    leetcode: "LeetCode",
+    lines: "Lines of code",
+    music: "On repeat",
+    pagespeed: "PageSpeed",
+    poopmap: "PoopMap",
+    repositories: "Featured repositories",
+    rss: "RSS feed",
+    stackoverflow: "Stack Overflow",
+    starlists: "Star lists",
+    stars: "Recently starred",
+    topics: plugins.topics?.mode === "mastered" ? "Mastered topics" : "Favorite topics",
+    wakatime: "WakaTime",
+  }
+-%>
+<%= titles[partial] || partial.charAt(0).toUpperCase() + partial.slice(1) -%>

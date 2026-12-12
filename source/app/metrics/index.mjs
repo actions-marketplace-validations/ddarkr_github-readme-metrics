@@ -3,6 +3,7 @@ import ejs from "ejs"
 import { JSDOM } from "jsdom"
 import util from "util"
 import * as utils from "./utils.mjs"
+import {reportTemplates} from "./metadata.mjs"
 
 //Setup
 export default async function metrics({login, q}, {graphql, rest, plugins, conf, die = false, verify = false, convert = null, callbacks = null, warnings = []}, {Plugins, Templates}) {
@@ -77,7 +78,7 @@ export default async function metrics({login, q}, {graphql, rest, plugins, conf,
 
     //Executing base plugin and compute metrics
     console.debug(`metrics/compute/${login} > compute`)
-    await Plugins.base({login, q, data, rest, graphql, plugins, queries, pending, imports, callbacks}, conf)
+    await Plugins.base({login, q, data, rest, graphql, plugins, queries, pending, imports, callbacks, annualCalendar: reportTemplates.includes(template)}, conf)
     await computer({login, q}, {conf, data, rest, graphql, plugins, queries, account: data.account, convert, template, callbacks}, {pending, imports})
     const promised = await Promise.all(pending)
 

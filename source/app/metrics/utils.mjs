@@ -711,7 +711,7 @@ export const svg = {
       if (convert) {
         await page.evaluate(() => document.querySelector("svg").classList.add("no-animations"))
         console.debug(`metrics/svg/resize > convert to ${convert}`)
-        resized = await page.screenshot({type: convert, clip: {x: 0, y: 0, width, height}, omitBackground: true})
+        resized = await svg.capture(page, {width, height, convert})
         mime = `image/${convert}`
       }
       //Result
@@ -725,6 +725,22 @@ export const svg = {
     finally {
       await page.close().catch(error => console.debug(`metrics/svg/resize > failed to close page: ${error}`))
     }
+  },
+  /**Chromium can repeat the top of a long report beyond its 16,384px texture boundary. */
+  async capture(page, {width, height, convert}) {
+    const limit = 16384
+    if (height <= limit)
+      return page.screenshot({type: convert, clip: {x: 0, y: 0, width, height}, omitBackground: true})
+
+    //Keep tile boundaries lossless. Encode JPEG only after assembling the whole report.
+    const tiles = []
+    for (let top = 0; top < height; top += limit) {
+      const clip = {x: 0, y: top, width, height: Math.min(height - top, limit)}
+      const input = await page.screenshot({type: "png", clip, omitBackground: true})
+      tiles.push({input: Buffer.from(input), left: 0, top})
+    }
+    const background = convert === "jpeg" ? "white" : "transparent"
+    return sharp({create: {width, height, channels: 4, background}}).composite(tiles).toFormat(convert).toBuffer()
   },
   /**Hash a SVG (removing its metadata first)*/
   async hash(rendered) {

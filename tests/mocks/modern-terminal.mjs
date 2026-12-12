@@ -5,18 +5,16 @@ import {createRequire} from "node:module"
 import ejs from "ejs"
 import {faker} from "@faker-js/faker"
 import metadata from "../../source/app/metrics/metadata.mjs"
+import setup from "../../source/app/metrics/setup.mjs"
 import {linesFixture} from "./lines.mjs"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
-const template = path.join(root, "source/templates/modern-terminal")
 const assets = path.join(root, "source/app/web/statics/embed/placeholders")
 const require = createRequire(import.meta.url)
 
-export async function fixture() {
-  await metadata({log: false})
-  const registry = JSON.parse(await fs.readFile(path.join(template, "partials/_.json"), "utf8"))
-  const image = await fs.readFile(path.join(template, "image.svg"), "utf8")
-  const style = await fs.readFile(path.join(template, "style.css"), "utf8")
+export async function fixture(template = "modern-terminal") {
+  const {conf, Templates} = await setup({log: false, sandbox: true})
+  const {image, views, partials: registry} = conf.templates[template]
   const options = Object.fromEntries(Object.entries(metadata.inputs).map(([key, input]) => [key.replace(/^plugin_/, "").replaceAll("_", "."), input.default]))
   for (const [key, input] of Object.entries(metadata.inputs)) {
     const option = key.replace(/^plugin_/, "").replaceAll("_", ".")
@@ -34,10 +32,6 @@ export async function fixture() {
     "sponsors.past": true, "projects.descriptions": true,
     "stock.symbol": "AAPL", "chess.user": "ddarkr",
   })
-  const sources = new Map()
-  for (const name of await fs.readdir(path.join(template, "partials"))) {
-    if (name.endsWith(".ejs")) sources.set(`partials/${name}`, await fs.readFile(path.join(template, "partials", name), "utf8"))
-  }
   let captured
   const originalFetch = globalThis.fetch
   const originalRandom = Math.random
@@ -54,10 +48,10 @@ export async function fixture() {
       if (source === image) { captured = data; return "" }
       return ejs.render(source, data, options)
     }}, axios: {async get(url) {
-      const suffix = decodeURIComponent(url.replace("/.templates/modern-terminal", ""))
-      return {data: suffix ? sources.get(suffix.slice(1)) : {image, style, fonts: "", partials: registry}}
+      // Capture preview data only. EJS resolves partials from the production views below.
+      return {data: url === `/.templates/${template}` ? conf.templates[template] : ""}
     }}})
-    await globalThis.placeholder({templates: {selected: "modern-terminal"}, plugins: {
+    await globalThis.placeholder({templates: {selected: template}, plugins: {
       enabled: {base: {header: true, activity: true, community: true, repositories: true, metadata: true}, ...Object.fromEntries(registry.filter(name => !name.startsWith("base.")).map(name => [name, true]))}, options,
     }, config: {}, version: "fixture", user: "ddarkr", avatar: ""})
     // Resolve lazy preview getters while the seeded random source is active.
@@ -68,23 +62,26 @@ export async function fixture() {
     Math.random = originalRandom
   }
   if (!captured) throw new Error("Placeholder data was not generated")
+  delete captured.include
   captured.plugins.lines = await linesFixture()
   const localImages = new Map()
-  async function render(name, {theme = "warp-dark", state = "normal"} = {}) {
-    const isBase = name.startsWith("base.")
-    const data = {...captured, terminal: {...captured.terminal, theme}, partials: [name], base: {...captured.base}, plugins: {...captured.plugins}}
-    if (state === "disabled") {
-      if (isBase) data.base = {}
-      else delete data.plugins[name]
+  async function render(selection = registry, {theme = "warp-dark", state = "normal", overrides = {}} = {}) {
+    const partials = new Set(typeof selection === "string" ? [selection] : selection)
+    const data = {...captured, terminal: {...captured.terminal, theme}, partials, ...overrides}
+    data.plugins = {...data.plugins}
+    for (const name of partials) {
+      if (state === "disabled") {
+        if (name.startsWith("base.")) data.base = {}
+        else delete data.plugins[name]
+      }
+      if (state === "error" && !name.startsWith("base.")) data.plugins[name] = {error: {message: "API unavailable <fixture> & retry later"}}
     }
-    if (state === "error") data.plugins[name] = {error: {message: "API unavailable <fixture> & retry later"}}
-    data.include = async (file, locals = {}) => ejs.render(sources.get(file), {...data, ...locals}, {async: true, filename: file})
-    let rendered = await ejs.render(image, data, {async: true})
+    let rendered = await ejs.render(image, data, {async: true, views})
     for (const match of rendered.matchAll(/src="(\/\.placeholders\/([^"]+))"/g)) {
       if (!localImages.has(match[1])) localImages.set(match[1], `data:image/png;base64,${(await fs.readFile(path.join(assets, path.basename(match[2])))).toString("base64")}`)
       rendered = rendered.replaceAll(match[1], localImages.get(match[1]))
     }
     return rendered
   }
-  return {registry, data: captured, render}
+  return {registry, data: captured, render, conf, Templates}
 }

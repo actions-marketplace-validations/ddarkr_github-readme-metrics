@@ -18,7 +18,7 @@
   }
 
 /* Header */
-  header {
+  body > main > header {
     display: flex;
     align-items: center;
     padding: 1rem;
@@ -26,12 +26,12 @@
     background-color: var(--color-header-bg);
   }
 
-  header.beta {
+  body > main > header.beta {
     color: var(--color-text-warning);
     background-color: var(--color-bg-warning);
   }
 
-  header svg {
+  body > main > header svg {
     color: currentColor;
     fill: currentColor;
     margin-right: 1rem;
@@ -39,14 +39,14 @@
     width: 2rem;
   }
 
-  header a, header a:visited {
+  body > main > header a, body > main > header a:visited {
     color: inherit;
     text-decoration: none;
     font-weight: 600;
     font-size: 1.5rem;
   }
 
-  header .grow {
+  body > main > header .grow {
     flex-grow: 1;
   }
 
@@ -341,7 +341,7 @@
   }
 
 /* Requests */
-  small {
+  small:where(:not(foreignObject *)) {
     text-align: center;
   }
 
@@ -381,7 +381,7 @@
   }
 
 /* Footer */
-  main > footer {
+  body > main > footer {
     margin: 1rem 0;
     margin-top: 2rem;
     padding-top: 1rem;
@@ -396,7 +396,7 @@
     flex-wrap: wrap;
   }
 
-  main > footer > * {
+  body > main > footer > * {
     margin: 0 1rem;
   }
 

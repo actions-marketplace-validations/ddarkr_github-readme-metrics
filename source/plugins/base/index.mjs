@@ -4,7 +4,7 @@
  */
 
 //Setup
-export default async function({login, graphql, rest, data, q, queries, imports, callbacks}, conf) {
+export default async function({login, graphql, rest, data, q, queries, imports, callbacks, annualCalendar = false}, conf) {
   //Load inputs
   console.debug(`metrics/compute/${login}/base > started`)
   let {indepth, hireable, skip, "repositories.forks": _forks, "repositories.affiliations": _affiliations, "repositories.batch": _batch} = imports.metadata.plugins.base.inputs({data, q, account: "bypass"})
@@ -24,6 +24,20 @@ export default async function({login, graphql, rest, data, q, queries, imports, 
   for (const part of conf.settings.plugins.base.parts)
     data.base[part] = `base.${part}` in q ? legacy.converter(q[`base.${part}`]) : defaulted
 
+  //Request the 52-week header in the existing bulk query, with the same range on fallback.
+  const annual = annualCalendar && data.base.header && !q.repo
+  const to = new Date()
+  const from = new Date(to)
+  if (annual)
+    from.setUTCHours(0, 0, 0, 0)
+  from.setUTCDate(from.getUTCDate() - (annual ? 52 * 7 - 1 : 14))
+  const calendar = {
+    "calendar.from": from.toISOString(),
+    "calendar.to": to.toISOString(),
+    "calendar.summary": annual ? "totalContributions" : "",
+    "calendar.days": annual ? "date contributionCount" : "",
+  }
+
   //Iterate through account types
   for (const account of ["user", "organization"]) {
     try {
@@ -33,7 +47,7 @@ export default async function({login, graphql, rest, data, q, queries, imports, 
       Object.assign(data, {user: queried[account]})
       postprocess?.[account]({login, data})
       try {
-        Object.assign(data.user, (await graphql(queries.base[`${account}.x`]({login, account, "calendar.from": new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(), "calendar.to": (new Date()).toISOString(), affiliations})))[account])
+        Object.assign(data.user, (await graphql(queries.base[`${account}.x`]({login, account, ...calendar, affiliations})))[account])
         console.debug(`metrics/compute/${login}/base > successfully loaded bulk query`)
       }
       catch {
@@ -79,7 +93,7 @@ export default async function({login, graphql, rest, data, q, queries, imports, 
           }
           //Query calendar
           try {
-            Object.assign(data.user, (await graphql(queries.base.calendar({login, "calendar.from": new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(), "calendar.to": (new Date()).toISOString()})))[account])
+            Object.assign(data.user, (await graphql(queries.base.calendar({login, ...calendar})))[account])
           }
           catch {
             console.debug(`metrics/compute/${login}/base > failed to retrieve contributions calendar`)

@@ -254,6 +254,132 @@
     <td nowrap="nowrap" align="center" data-plugin="steam">✔️</td>
   </tr>
   <tr>
+    <td nowrap="nowrap">Bento</td>
+    <td nowrap="nowrap" align="center" data-plugin="base">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="isocalendar">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="languages">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="stargazers">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="lines">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="topics">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="stars">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="licenses">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="habits">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="contributors">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="followup">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="reactions">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="people">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="sponsorships">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="sponsors">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="repositories">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="discussions">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="starlists">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="calendar">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="achievements">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="notable">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="activity">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="traffic">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="code">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="gists">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="projects">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="introduction">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="skyline">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="support">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="pagespeed">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="tweets">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="stackoverflow">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="anilist">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="music">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="posts">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="rss">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="wakatime">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="leetcode">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="steam">✔️</td>
+  </tr>
+  <tr>
+    <td nowrap="nowrap">Cartridge</td>
+    <td nowrap="nowrap" align="center" data-plugin="base">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="isocalendar">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="languages">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="stargazers">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="lines">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="topics">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="stars">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="licenses">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="habits">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="contributors">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="followup">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="reactions">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="people">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="sponsorships">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="sponsors">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="repositories">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="discussions">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="starlists">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="calendar">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="achievements">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="notable">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="activity">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="traffic">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="code">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="gists">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="projects">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="introduction">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="skyline">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="support">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="pagespeed">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="tweets">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="stackoverflow">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="anilist">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="music">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="posts">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="rss">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="wakatime">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="leetcode">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="steam">✔️</td>
+  </tr>
+  <tr>
+    <td nowrap="nowrap">Ticket</td>
+    <td nowrap="nowrap" align="center" data-plugin="base">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="isocalendar">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="languages">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="stargazers">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="lines">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="topics">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="stars">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="licenses">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="habits">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="contributors">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="followup">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="reactions">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="people">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="sponsorships">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="sponsors">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="repositories">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="discussions">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="starlists">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="calendar">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="achievements">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="notable">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="activity">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="traffic">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="code">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="gists">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="projects">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="introduction">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="skyline">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="support">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="pagespeed">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="tweets">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="stackoverflow">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="anilist">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="music">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="posts">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="rss">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="wakatime">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="leetcode">✔️</td>
+    <td nowrap="nowrap" align="center" data-plugin="steam">✔️</td>
+  </tr>
+  <tr>
     <td colspan="39"></td>
   </tr>
   <tr>

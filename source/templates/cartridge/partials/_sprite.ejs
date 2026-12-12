@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" viewBox="0 0 10 9" shape-rendering="crispEdges" aria-hidden="true">
+  <% if (["languages", "code", "gists", "leetcode", "stackoverflow"].includes(name)) { %>
+    <path fill="#ffcf73" d="M0 3h1v1h1v1h1v1h1v1h-1v-1h-1v-1h-1v-1h-1zM1 2h1v1h-1zM2 1h1v1h-1zM3 0h1v1h-1zM6 0h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v-1h1v-1h1v-1h1v-1
+      h-1v-1h-1v-1h-1z"/>
+    <path fill="#ff809e" d="M3 5h1v-3h2v3h-1v1h-2z"/>
+  <% } else if (["habits", "calendar", "isocalendar", "wakatime"].includes(name)) { %>
+    <path fill="#ffcf73" d="M0 2h1v4h1v1h5v1h-5v-1h-1v-1h-1zM1 1h1v1h-1zM2 0h5v1h1v1h1v4h-1v1h-1v-1h1v-4h-1v-1h-5zM4 2h1v2h2v1h-3z"/>
+    <path fill="#85e9cf" d="M1 2h1v-1h5v1h1v4h-1v1h-5v-1h-1zM4 2v3h3v-1h-2v-2z"/>
+  <% } else if (["repositories", "base.repositories", "projects", "licenses"].includes(name)) { %>
+    <path fill="#ffcf73" d="M0 2h1v1h7v-1h1v2h-4v1h1v1h-3v-1h1v-1h-4zM0 6h1v1h7v-1h1v2h-9zM1 1h1v1h-1zM2 0h5v1h1v1h-1v-1h-5z"/>
+    <path fill="#ff809e" d="M1 2h1v-1h5v1h1v1h-7z"/>
+    <path fill="#85e9cf" d="M0 4h3v2h3v-2h3v2h-1v1h-7v-1h-1z"/>
+    <path fill="#bfa1ff" d="M3 4h1v1h-1zM5 4h1v1h-1z"/>
+  <% } else if (["activity", "base.activity+community", "traffic", "pagespeed", "nightscout"].includes(name)) { %>
+    <path fill="#ffcf73" d="M1 3h1v-1h1v-1h1v-1h2v1h-1v1h-1v1h4v1h-1v1h-1v1h-1v1h-1v1h-2v-1h1v-1h1v-2h-3z"/>
+  <% } else if (["lines", "stock", "crypto", "poopmap"].includes(name)) { %>
+    <path fill="#85e9cf" d="M7 0h2v6h-2z"/>
+    <path fill="#ffcf73" d="M0 7h9v1h-9zM4 1h2v5h-2z"/>
+    <path fill="#bfa1ff" d="M1 3h2v3h-2z"/>
+  <% } else if (["followup", "discussions", "support", "reactions"].includes(name)) { %>
+    <path fill="#ff809e" d="M1 1h2v-1h3v1h2v3h-1v2h-1v1h-1v1h-1v-1h-1v-1h-1v-2h-1zM4 2v2h1v-2zM4 5v1h1v-1z"/>
+    <path fill="#ffcf73" d="M4 2h1v2h-1zM4 5h1v1h-1z"/>
+  <% } else if (["tokscale", "skyline", "steam", "chess", "splatoon"].includes(name)) { %>
+    <path fill="#ffcf73" d="M1 0h1v1h-1zM1 7h1v1h-1zM2 3h5v2h-5zM4 0h1v1h-1zM4 7h1v1h-1zM7 0h1v1h-1zM7 7h1v1h-1z"/>
+    <path fill="#85e9cf" d="M0 1h9v6h-9zM1 2v4h7v-4z"/>
+  <% } else if (["music", "anilist", "tweets", "rss", "posts"].includes(name)) { %>
+    <path fill="#ff809e" d="M0 6h1v-1h2v-5h6v6h-1v1h-2v-1h-1v-1h1v-1h2v-2h-4v5h-1v1h-2v-1h-1z"/>
+  <% } else if (["topics", "people", "contributors", "introduction", "16personalities"].includes(name)) { %>
+    <path fill="#85e9cf" d="M0 2h1v-2h1v2h3v-2h1v2h2v1h-2v1h2v1h-2v2h-1v-2h-3v2h-1v-2h-1v-1h1v-1h-1zM2 3v1h3v-1z"/>
+  <% } else if (name === "saved") { %>
+    <path fill="#cfbdff" d="M0 0h8v8h-8zM1 1v2h4v-2zM1 4v3h6v-3zM6 1v2h1v-2z"/>
+    <path fill="#30254d" d="M1 1h4v2h-4zM2 5h4v2h-4zM6 1h1v2h-1z"/>
+    <path fill="#ffbf78" d="M1 4h6v3h-1v-2h-4v2h-1z"/>
+  <% } else { %>
+    <path fill="#ffcf73" d="M0 2h3v-1h1v-1h1v1h1v1h3v1h-1v1h-1v2h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-2h-1v-1h-1z"/>
+  <% } %>
+</svg>

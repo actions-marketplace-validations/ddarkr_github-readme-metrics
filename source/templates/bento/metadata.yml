@@ -1,0 +1,16 @@
+name: Bento
+description: |
+  A light dashboard with pastel summary cards and a contribution heatmap.
+  Compact sections sit side by side when space allows. Timelines and charts span the full report.
+examples:
+  default: https://raw.githubusercontent.com/ddarkr/github-readme-metrics/master/.github/readme/imgs/bento.png
+index: 4
+supports:
+  - user
+  - organization
+  - repository
+formats:
+  - svg
+  - png
+  - jpeg
+  - json

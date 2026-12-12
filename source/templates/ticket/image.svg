@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="<%= large ? 740 : columns ? '100%' : 480 %>" height="99999" class="metrics-ticket <%= columns ? 'columns' : '' %> <%= animated ? '' : 'no-animations' %>" role="img" aria-labelledby="ticket-title">
+  <title id="ticket-title">GitHub metrics for <%= q.repo ? user.login + '/' + q.repo : user.login %></title>
+  <metadata><%= await include('partials/_fonts-license.ejs') %></metadata>
+  <defs><style><%- fonts %></style></defs>
+  <style data-optimizable="true"><%- style %></style>
+  <style><%= extras.css %></style>
+  <foreignObject x="0" y="0" width="100%" height="100%">
+    <main xmlns="http://www.w3.org/1999/xhtml" class="ticket" lang="en">
+      <% for (const {warning} of warnings) { %><p class="warnings"><%= warning.message %></p><% } %>
+      <% for (const {error} of errors) { %><p class="error"><%= error.message %></p><% } %>
+      <% let segment = 0
+        for (const partial of partials) {
+          const content = (await include('partials/' + partial + '.ejs')).trim()
+          if (!content) continue
+          const header = partial === 'base.header'
+      %>
+        <section class="<%= header ? 'boarding-pass' : 'segment' %>" data-partial="<%= partial %>">
+          <% if (!header) { %>
+            <h2><span>SEG <%= String(++segment).padStart(2, '0') %></span><%- await include('partials/_title.ejs', {partial}) %></h2>
+          <% } %>
+          <div class="report-content"><%- content %></div>
+        </section>
+      <% } %>
+      <% if (base.metadata) { %>
+        <footer>
+          <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 142 26" fill="currentColor">
+            <% for (let i = 0; i < 47; i++) { %>
+              <rect x="<%= i * 3 %>" width="<%= [1, 1.5, 2.5, 2, 1, 2.5, 1.5][(i*i + 3*i + Math.floor(i/5)) % 7] %>" height="26"/>
+            <% } %>
+          </svg>
+          <span>GH / <%= q.repo ? user.login + '/' + q.repo : user.login %></span>
+          <span><%= meta.generated %></span>
+        </footer>
+      <% } %>
+    </main>
+    <div xmlns="http://www.w3.org/1999/xhtml" id="metrics-end"></div>
+  </foreignObject>
+</svg>

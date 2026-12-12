@@ -1,0 +1,12 @@
+<%
+  // D3 and some preview charts specify pixel dimensions only. Preserve their
+  // coordinate system when the report scales an SVG to fit a narrow card.
+  const responsive = chart.replace(/<svg\b[^>]*>/, tag => {
+    if (/\sviewBox=/.test(tag)) return tag
+    const width = tag.match(/\swidth="([\d.]+)"/)?.[1]
+    const height = tag.match(/\sheight="([\d.]+)"/)?.[1]
+    if (!width || !height) return tag
+    return tag.replace("<svg", `<svg viewBox="0 0 ${width} ${height}"`)
+  })
+-%>
+<div class="report-chart"><%- responsive %></div>

@@ -1,0 +1,53 @@
+<%
+  const calendar = q.repo ? null : user.calendar?.contributionCalendar
+  const weeks = calendar?.weeks || []
+  const days = weeks.flatMap(week => week.contributionDays)
+  const recent = q.repo ? [...(computed.calendar || [])].reverse() : days.length ? days : computed.calendar || []
+  const total = calendar?.totalContributions
+  const number = Number.isFinite(total) ? total : days.length && days.every(day => Number.isFinite(day.contributionCount))
+    ? days.reduce((sum, day) => sum + day.contributionCount, 0) : null
+  const levels = ["#eeeff6", "#dcd5ff", "#ad9cff", "#8467f3", "#5535cc"]
+  const peak = Math.max(0, ...recent.map(day => day.contributionCount || 0))
+  const color = day => {
+    const value = (day.color || "").toLowerCase()
+    const level = value.match(/-day-l([1-4])-bg/)?.[1] || ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"].indexOf(value)
+    if (levels[level]) return levels[level]
+    if (Number.isFinite(day.contributionCount))
+      return levels[day.contributionCount > 0 ? Math.ceil(4 * day.contributionCount / peak) : 0]
+    return /^#[0-9a-f]{6}$/.test(value) ? value : levels[0]
+  }
+  if (recent.length) {
+%>
+<div class="heat">
+  <div class="total">
+    <% if (number !== null) { %><b><%= number.toLocaleString("en-US") %></b><% } %>
+    <span><%= q.repo ? "Commits" : number === null ? "Contributions" : number === 1 ? "contribution" : "contributions" %></span>
+    <small>Last <%= recent.length % 7 === 0 && recent.length >= 28 ? recent.length / 7 + " weeks" : recent.length + " days" %></small>
+  </div>
+  <% if (weeks.length >= 8) { %>
+    <svg xmlns="http://www.w3.org/2000/svg" class="heatmap" viewBox="0 0 <%= weeks.length * 8 - 2 %> 54" aria-label="Daily contributions">
+      <% for (const [x, week] of weeks.entries()) { %>
+        <% for (const [y, day] of week.contributionDays.entries()) {
+          const weekday = new Date(day.date).getUTCDay()
+        %>
+          <rect x="<%= x * 8 %>" y="<%= (Number.isFinite(weekday) ? weekday : y) * 8 %>" width="6" height="6" rx="1.5" fill="<%= color(day) %>"/>
+        <% } %>
+      <% } %>
+    </svg>
+    <div class="months">
+      <% const tickCount = Math.min(7, Math.ceil(weeks.length / 5))
+        for (let i = 0; i < tickCount; i++) {
+          const day = days[Math.round((days.length - 1) * i / (tickCount - 1))]
+          const date = new Date(day.date)
+          if (Number.isFinite(+date)) {
+      %>
+        <span><%= date.toLocaleString("en-US", {month: "short", timeZone: "UTC"}) %></span>
+      <% } } %>
+    </div>
+  <% } else { %>
+    <div class="recent">
+      <% for (const day of recent) { %><i style="background:<%= color(day) %>"></i><% } %>
+    </div>
+  <% } %>
+</div>
+<% } %>

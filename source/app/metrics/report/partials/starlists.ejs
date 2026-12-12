@@ -1,0 +1,29 @@
+<% if (plugins.starlists) { %>
+<% if (plugins.starlists.error) { -%>
+<span class="error"><%= plugins.starlists.error.message %></span><%# -%>
+<% } else if (!plugins.starlists.lists?.length) { %>
+<p class="empty">No star lists found.</p>
+<% } else { -%>
+<ul class="report-list">
+<% for (const {name, description, count, repositories = [], languages = null} of plugins.starlists.lists) { %>
+<li><div><%= name || "Unnamed list" %> <% if (Number.isFinite(count)) { %><span class="stat-status"><%= count %> repos</span><% } %></div>
+<% if (description) { %><div class="stat-detail"><%= description %></div><% } %>
+<% if (languages?.length) { %>
+<div class="stat-detail">Languages</div>
+<table class="stat-table"><thead><tr><th scope="col">Language</th><th scope="col">Share</th><th scope="col">Stars</th></tr></thead><tbody>
+<% for (const {name: langName, value, p} of languages) { %><tr><td><%= langName || "" %></td><td class="stat-number"><%= Number.isFinite(p) ? f.percentage(p) : count ? f.percentage(value / count) : "—" %></td><td class="stat-number"><%= f(value) %>★</td></tr><% } %>
+</tbody></table>
+<% } %>
+<% if (repositories.length) { %><ul class="report-list">
+<% for (const repo of repositories) { %>
+<li><div><%= repo.name || "" %><% if (Number.isFinite(repo.stargazers)) { %> <span class="stat-status">★ <%= f(repo.stargazers) %></span><% } %><% if (Number.isFinite(repo.forks)) { %> <span class="stat-status">forks <%= f(repo.forks) %></span><% } %></div>
+<% if (repo.language?.name) { %><div class="stat-detail"><%= repo.language.name %></div><% } %>
+<% if (repo.description) { %><div class="stat-detail"><%= repo.description %></div><% } %>
+</li>
+<% } %>
+</ul><% } %>
+</li>
+<% } %>
+</ul>
+<% } -%>
+<% } %>

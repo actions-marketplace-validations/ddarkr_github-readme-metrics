@@ -1,0 +1,17 @@
+name: Ticket
+description: |
+  A boarding pass for a GitHub profile, organization or repository.
+  A flight path connects the account to its headline metric, followed by
+  numbered sections with perforated edges and an optional barcode footer.
+examples:
+  default: https://raw.githubusercontent.com/ddarkr/github-readme-metrics/master/.github/readme/imgs/ticket.png
+index: 6
+supports:
+  - user
+  - organization
+  - repository
+formats:
+  - svg
+  - png
+  - jpeg
+  - json

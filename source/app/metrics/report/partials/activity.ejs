@@ -1,0 +1,57 @@
+<% if (plugins.activity) {
+  const {error, events, timestamps} = plugins.activity
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else if (!events?.length) { %>
+    <p class="empty">No recent activity matching the configured filters.</p>
+  <% } else {
+    const names = {
+      push: "Pushed commits", review: "Reviewed pull request", star: "Starred repository",
+      fork: "Forked repository", wiki: "Updated wiki", member: "Added collaborator",
+      public: "Made repository public", release: "Published release",
+      "ref/create": "Created reference", "ref/delete": "Deleted reference",
+    }
+    const icons = {
+      push: "M12 18V3m-6 6 6-6 6 6M3 16v5h18v-5",
+      pr: "M6 8a2.5 2.5 0 1 1 .01 0M6 21V8m12 8V8q0-3-3-3h-3l3-3m-3 3 3 3m3 8a2.5 2.5 0 1 1-.01 0",
+      issue: "M12 3a9 9 0 1 0 .01 0M12 11a1 1 0 1 0 .01 0",
+      comment: "M3 4h18v13H9l-6 4V4z",
+      review: "M3 4h18v13H9l-6 4V4zM8 10l3 3 5-5",
+      star: "M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1z",
+      release: "M3 3h9l10 10-9 9L3 12zM8 8h.1",
+    }
+  %>
+    <div class="stack">
+      <% for (const [i, {actor, type, repo, timestamp, ...event}] of events.entries()) {
+        const target = {pr: "pull request", issue: "issue", commit: "commit"}
+        const action = event.action || ""
+        let label = names[type] || type
+        if (type === "comment") label = "Commented on " + (target[event.on] || event.on || "repository")
+        if (type === "pr" || type === "issue") label = [action, target[type]].filter(Boolean).join(" ")
+      %>
+        <div class="event">
+          <i style="--evt:var(--<%= 'abcd'[i % 4] %>)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<%= icons[type] || 'M2 12h5l3-9 4 18 3-9h5' %>"/></svg></i>
+          <div class="between">
+            <b><%= label.charAt(0).toUpperCase() + label.slice(1) %></b>
+            <% if (timestamps && timestamp) { %><span class="small"><%= f.date(timestamp, {date:true, time:true, timeZone:config.timezone?.name}) %></span><% } %>
+          </div>
+          <div class="caption">
+            <span class="hi"><%= repo %></span>
+            <% if (event.ref) { %> · <%= event.ref.type %> <%= event.ref.name %><% } %>
+            <% if (event.number != null) { %> · #<%= event.number %> <%= event.title %><% } %>
+            <% if (event.user) { %> · @<%= event.user %><% } %>
+            <% if (event.review) { %> · <%= event.review %><% } %>
+            <% if (event.forked) { %> · <%= event.forked %><% } %>
+            <% if (event.size != null) { %> · <%= event.size %> commit<%= s(event.size) %><% if (event.branch) { %> on <%= event.branch %><% } %><% } %>
+            <% if (type === "release") { %> · <%= event.draft ? "Draft" : event.prerelease ? "Pre-release" : "" %> <%= event.name %><% } %>
+            <% if (actor && actor !== user.login) { %> · by @<%= actor %><% } %>
+          </div>
+          <% if (event.files) { %><div class="small"><%= event.files.changed %> files changed · <span class="added">+<%= event.lines?.added %></span> <span class="deleted">−<%= event.lines?.deleted %></span></div><% } %>
+          <% for (const commit of event.commits || []) { %><div class="small"><code><%= commit.sha %></code> <%= commit.message %></div><% } %>
+          <% for (const page of event.pages || []) { %><div class="small"><%= page %></div><% } %>
+          <% if (event.content) { %><div class="prose"><%- event.content %></div><% } %>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+<% } %>

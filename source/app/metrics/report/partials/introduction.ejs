@@ -1,0 +1,11 @@
+<% if (plugins.introduction) {
+  const {error, mode, title, text} = plugins.introduction
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else if (text) { %>
+    <% if (title) { %><h3><%= {user: "About me", organization: "About us", repository: "About the project"}[mode] %></h3><% } %>
+    <div class="report-text"><%= text %></div>
+  <% } else { %>
+    <p class="empty">No introduction available.</p>
+  <% } %>
+<% } %>

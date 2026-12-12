@@ -1,0 +1,30 @@
+<% if (plugins.music) {
+  const {error, mode, provider, tracks, played_at} = plugins.music
+  if (error) { %>
+    <p class="error"><%= error.message %></p>
+  <% } else if (!tracks?.length) { %>
+    <p class="empty">No tracks in the selected listening history.</p>
+  <% } else { %>
+    <p class="report-subtitle"><%= [mode, provider].filter(Boolean).join(" · ") %></p>
+    <% for (const [index, track] of tracks.entries()) { %>
+      <div class="row track">
+        <div class="musicpic">
+          <% if (track.artwork) { %>
+            <img src="<%= track.artwork %>" width="36" height="36" alt=""/>
+          <% } else { %>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
+              <rect width="48" height="48" rx="4" fill="var(--<%= 'abcd'[index % 4] %>)"/>
+              <circle cx="24" cy="24" r="16" fill="var(--ink)" opacity=".75"/>
+              <circle cx="24" cy="24" r="5" fill="var(--bg)"/>
+            </svg>
+          <% } %>
+        </div>
+        <div>
+          <b><%= track.name %></b>
+          <div class="small"><%= track.artist %></div>
+          <% if (played_at && track.played_at) { %><div class="small">Played at <%= track.played_at %></div><% } %>
+        </div>
+      </div>
+    <% } %>
+  <% } %>
+<% } %>

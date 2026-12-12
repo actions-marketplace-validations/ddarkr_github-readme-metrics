@@ -113,3 +113,26 @@ describe("rendered data contracts", () => {
     `)
   })
 })
+
+describe.each(["bento", "cartridge", "ticket"])("%s report", template => {
+  const registry = require(`../source/templates/${template}/partials/_.json`)
+  let results
+  beforeAll(() => {
+    const output = processes.execFileSync(process.execPath, ["tests/fixtures/report.mjs", template], {
+      cwd: require("node:path").join(__dirname, ".."), encoding: "utf8", stdio: "pipe", timeout: 55000,
+    })
+    results = JSON.parse(output.split("REPORT_RESULTS=").at(-1))
+  })
+  describe.each(registry)("%s", name => {
+    test("renders actual data", () => expect(results[name + ":normal"]).toBeNull())
+    test("omits disabled content", () => expect(results[name + ":disabled"]).toBeNull())
+    if (!name.startsWith("base."))
+      test("escapes service errors", () => expect(results[name + ":error"]).toBeNull())
+  })
+  test("registers all plugins and supported formats", () => expect(results.registry).toBeNull())
+  test("composes all widgets once in registry order", () => expect(results.composition).toBeNull())
+  test("escapes global messages when no widgets are enabled", () => expect(results.messages).toBeNull())
+  test("explains empty results without disabled sections or footer", () => expect(results.empty).toBeNull())
+  test.each(["organization", "repository"])("renders %s statistics", account => expect(results[account]).toBeNull())
+  test("preserves order, escaping and layout in optimized, resized SVGs", () => expect(results.engine).toBeNull())
+})

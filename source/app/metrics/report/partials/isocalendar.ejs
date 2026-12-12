@@ -1,0 +1,15 @@
+<% if (plugins.isocalendar) { %>
+
+  <% if (plugins.isocalendar.error) { -%>
+    <span class="error"><%= plugins.isocalendar.error.message %></span>
+  <% } else { -%>
+    <div class="report-kv">
+      <% if (plugins.isocalendar.streak.current) { %><span class="report-kv__key">Current streak</span><span class="report-kv__value"><%= plugins.isocalendar.streak.current %> day<%= s(plugins.isocalendar.streak.current) %></span><% } %>
+      <span class="report-kv__key">Best streak</span><span class="report-kv__value"><%= plugins.isocalendar.streak.max %> day<%= s(plugins.isocalendar.streak.max) %></span>
+      <span class="report-kv__key">Highest day</span><span class="report-kv__value"><%= plugins.isocalendar.max %></span>
+      <span class="report-kv__key">Daily average</span><span class="report-kv__value"><%= Number.isFinite(Number(plugins.isocalendar.average)) ? Number(plugins.isocalendar.average).toFixed(2) : "Unavailable" %></span>
+    </div>
+    <% if (plugins.isocalendar.svg) { %><%- await include('partials/_chart.ejs', {chart: plugins.isocalendar.svg}) %><% } %>
+  <% } -%>
+
+<% } %>

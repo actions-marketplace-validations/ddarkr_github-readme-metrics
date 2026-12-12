@@ -147,7 +147,8 @@ export default async function({sandbox = false} = {}) {
   app.get("/.templates", limiter, (req, res) => res.status(200).json(templates))
   app.get("/.templates/:template", limiter, (req, res) => req.params.template in conf.templates ? res.status(200).json(conf.templates[req.params.template]) : res.sendStatus(404))
   for (const template in conf.templates)
-    app.use(`/.templates/${template}/partials`, express.static(`${conf.paths.templates}/${template}/partials`))
+    for (const view of conf.templates[template].views)
+      app.use(`/.templates/${template}/partials`, express.static(`${view}/partials`))
   //Modes and extras
   app.get("/.modes", limiter, (req, res) => res.status(200).json(conf.settings.modes))
   app.get("/.extras", limiter, async (req, res) => {

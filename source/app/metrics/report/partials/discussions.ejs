@@ -1,0 +1,22 @@
+<% if (plugins.discussions) { %>
+
+  <% if (plugins.discussions.error) { -%>
+    <span class="error"><%= plugins.discussions.error.message %></span>
+  <% } else { const categories = plugins.discussions.categories?.stats ?? {}; const limit = plugins.discussions.display?.categories?.limit || Object.keys(categories).length -%>
+    <div class="report-kv">
+      <span class="report-kv__key">Started</span><span class="report-kv__value"><%= plugins.discussions.started ?? 0 %></span>
+      <span class="report-kv__key">Comments</span><span class="report-kv__value"><%= plugins.discussions.comments ?? 0 %></span>
+      <span class="report-kv__key">Answers</span><span class="report-kv__value"><%= plugins.discussions.answers ?? 0 %></span>
+      <span class="report-kv__key">Upvotes</span><span class="report-kv__value"><%= plugins.discussions.upvotes?.discussions ?? 0 %> discussions · <%= plugins.discussions.upvotes?.comments ?? 0 %> comments</span>
+    </div>
+    <% if (plugins.discussions.display.categories && Object.keys(categories).length) { -%>
+      <div class="report-subtitle">Categories</div>
+      <div class="report-table">
+      <% for (const [name, count] of Object.entries(categories).slice(0, limit)) { -%>
+        <div class="report-table__row"><span class="report-table__label"><%= name %></span><span class="report-table__value"><%= count %></span></div>
+      <% } -%>
+      </div>
+    <% } -%>
+  <% } -%>
+
+<% } %>

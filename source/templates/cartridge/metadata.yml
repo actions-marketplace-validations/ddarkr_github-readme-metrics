@@ -1,0 +1,16 @@
+name: Cartridge
+description: |
+  A pixel-art sunset frames your GitHub activity. Weekly contributions stack into
+  colored bars, and each enabled section gets its own numbered stage.
+examples:
+  default: https://raw.githubusercontent.com/ddarkr/github-readme-metrics/master/.github/readme/imgs/cartridge.png
+index: 5
+supports:
+  - user
+  - organization
+  - repository
+formats:
+  - svg
+  - png
+  - jpeg
+  - json
