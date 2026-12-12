@@ -44,6 +44,22 @@ try {
     return action.jobs.metrics.steps[0].with
   }
 
+  const checkCartridge = async (template, background) => {
+    await page.waitForFunction(template => {
+      const doc = document.querySelector(".surface iframe").contentDocument
+      return doc?.querySelectorAll(".metrics-" + template + " .xp i").length === 52
+    }, {}, template)
+    const color = await page.$eval(".surface iframe", frame => {
+      const doc = frame.contentDocument
+      return doc.defaultView.getComputedStyle(doc.querySelector("main")).backgroundColor
+    })
+    assert.equal(color, background)
+  }
+  await select("Cartridge GitHub")
+  await checkCartridge("cartridge-github", "rgb(13, 17, 23)")
+  assert.equal((await workflow()).template, "cartridge-github")
+  await select("Cartridge")
+  await checkCartridge("cartridge", "rgb(24, 19, 47)")
   await select("Terminal")
   assert.equal((await workflow()).plugin_tokscale, undefined)
   await select("Ticket")

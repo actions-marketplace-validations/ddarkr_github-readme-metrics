@@ -151,7 +151,7 @@ for (const type of ["plugins", "templates"]) {
 
 //Repository plugin examples select the repository template by default.
 //Run the same example with each report template instead.
-const reports = ["bento", "cartridge", "ticket"]
+const reports = ["bento", "cartridge", "cartridge-github", "ticket"]
 function example(template, input) {
   return reports.includes(template) ? {...input, template} : input
 }

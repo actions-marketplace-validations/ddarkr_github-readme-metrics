@@ -12,7 +12,7 @@
 
 ## Fork additions
 
-- [Bento](./source/templates/bento/README.md), [Cartridge](./source/templates/cartridge/README.md) and [Ticket](./source/templates/ticket/README.md) present the same plugin data as a card grid, a pixel-art game or a boarding pass. Set `template` to `bento`, `cartridge` or `ticket`. Use `config_order` to choose which sections appear first.
+- [Bento](./source/templates/bento/README.md), [Cartridge](./source/templates/cartridge/README.md) and [Ticket](./source/templates/ticket/README.md) present the same plugin data as a card grid, a pixel-art game or a boarding pass. Set `template` to `bento`, `cartridge` or `ticket`. Select [Cartridge GitHub](./source/templates/cartridge-github/README.md) with `template: cartridge-github` for a moonlit landscape and green charts. Use `config_order` to choose which sections appear first.
 
 - [Tokscale](./source/plugins/community/tokscale/README.md) is an optional community plugin for a Tokscale username's token totals, rank, cost, submissions, and model usage; it does not require a GitHub token for its own data.
 - [Koito](./source/plugins/music/README.md#-koito) is a Music-provider integration for self-hosted ListenBrainz-compatible Koito instances. It supports recent listens and top tracks/artists; public instances can be used without an API key, while protected instances use a token secret.

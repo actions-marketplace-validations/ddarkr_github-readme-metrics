@@ -53,7 +53,7 @@ describe("rendered data contracts", () => {
   })
 })
 
-describe.each(["bento", "cartridge", "ticket"])("%s report", template => {
+describe.each(["bento", "cartridge", "cartridge-github", "ticket"])("%s report", template => {
   const registry = require(`../source/templates/${template}/partials/_.json`)
   let results
   beforeAll(() => {

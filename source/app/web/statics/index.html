@@ -45,7 +45,7 @@
                 <metric-icon :name="item.name.startsWith('@') ? 'plug' : 'template-' + item.name"></metric-icon>
                 <metric-icon v-if="item === selected" name="check" class="tick"></metric-icon>
               </span>
-              {{ item.name.charAt(0).toUpperCase() + item.name.slice(1) }}<small v-if="!item.enabled">Actions 전용</small>
+              {{ item.label }}<small v-if="!item.enabled">Actions 전용</small>
             </button>
           </div>
 

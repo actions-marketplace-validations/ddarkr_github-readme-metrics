@@ -10,7 +10,7 @@ const featured = {
   repositories: ["인기 저장소", "repo"],
   activity: ["최근 활동", "pulse"],
 }
-const order = ["bento", "cartridge", "ticket", "classic", "terminal"]
+const order = ["bento", "cartridge", "ticket", "cartridge-github", "classic", "terminal"]
 const defaults = fields => Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.defaulted]))
 const get = async path => (await axios.get(path)).data
 

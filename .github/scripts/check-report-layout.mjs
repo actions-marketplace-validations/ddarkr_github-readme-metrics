@@ -6,7 +6,7 @@ import {fixture} from "../../tests/mocks/report.mjs"
 
 const [directory, ...templates] = process.argv.slice(2)
 if (!directory) throw new Error("Supply a directory for PNGs and layout measurements")
-if (!templates.length) templates.push("bento", "cartridge", "ticket")
+if (!templates.length) templates.push("bento", "cartridge", "cartridge-github", "ticket")
 await fs.mkdir(directory, {recursive: true})
 
 function stress({user, plugins, computed}) {

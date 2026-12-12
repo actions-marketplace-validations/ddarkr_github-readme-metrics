@@ -524,10 +524,10 @@ Level 3 (플러그인 - 40개 코어):
 Level 4 (커뮤니티 플러그인 - 9개):
 ├── source/plugins/community/*/index.mjs   → index.ts
 
-Level 5 (템플릿 - 7개):
+Level 5 (템플릿 - 8개):
 ├── source/templates/classic/template.mjs  → template.ts
 ├── source/templates/terminal/template.mjs → template.ts
-└── ... (나머지 5개)
+└── ... (나머지 6개)
 
 Level 6 (엔트리 포인트):
 ├── source/app/web/index.mjs               → index.ts
@@ -624,10 +624,10 @@ Level 3 (플러그인 - 40개 코어):
 Level 4 (커뮤니티 플러그인 - 9개):
 ├── source/plugins/community/*/index.mjs   → index.ts
 
-Level 5 (템플릿 - 7개):
+Level 5 (템플릿 - 8개):
 ├── source/templates/classic/template.mjs  → template.ts
 ├── source/templates/terminal/template.mjs → template.ts
-└── ... (나머지 5개)
+└── ... (나머지 6개)
 
 Level 6 (엔트리 포인트):
 ├── source/app/web/index.mjs               → index.ts
@@ -803,7 +803,7 @@ export type StandardPlugin = (
 
 ---
 
-## Phase 6: 템플릿 변환 (7개)
+## Phase 6: 템플릿 변환 (8개)
 
 ### 6.1 변환 파일
 
@@ -815,6 +815,7 @@ export type StandardPlugin = (
 | markdown | `source/templates/markdown/template.mjs` |
 | bento | `source/templates/bento/template.mjs` |
 | cartridge | `source/templates/cartridge/template.mjs` |
+| cartridge-github | `source/templates/cartridge-github/template.mjs` |
 | ticket | `source/templates/ticket/template.mjs` |
 
 ### 6.2 템플릿 인터페이스
@@ -958,7 +959,7 @@ RUN pnpm run build
 | Phase 2: 타입 정의 | 1개 | 1시간 | ⬛⬛⬛⬜⬜ |
 | Phase 3: 코어 엔진 | 5개 | 2시간 | ⬛⬛⬛⬛⬜ |
 | Phase 4: 플러그인 | 49개 | 3시간 | ⬛⬛⬛⬜⬜ |
-| Phase 5: 템플릿 | 7개 | 1시간 | ⬛⬛⬜⬜⬜ |
+| Phase 5: 템플릿 | 8개 | 1시간 | ⬛⬛⬜⬜⬜ |
 | Phase 6: 엔트리 포인트 | 3개 | 1시간 | ⬛⬛⬛⬜⬜ |
 | Phase 7: 테스트 | 3개 | 1시간 | ⬛⬛⬜⬜⬜ |
 | Phase 8: CI/CD | 3개 | 30분 | ⬛⬛⬜⬜⬜ |

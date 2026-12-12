@@ -1,0 +1,233 @@
+.cartridge-github {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --ink: #f0f6fc;
+  --dim: #adb8c3;
+  --rule: #30363d;
+  --edge: #3d444d;
+  --a: #56d364;
+  --b: #279c51;
+  --c: #d1d9e0;
+  --d: #798593;
+  --pixel: 'Jersey 10', monospace;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'Manrope', sans-serif;
+  container-type: inline-size;
+  display: flex;
+  flex-flow: column;
+  gap: 19px;
+  padding: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 10px;
+  font: 500 13px/1.48 var(--mono);
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cartridge-github, .cartridge-github * { box-sizing: border-box; min-width: 0; }
+.cartridge-github :is(h1, h2, h3, p, dl, dd, pre, figure) { margin: 0; }
+.cartridge-github :is(b, strong, th) { font-weight: 500; }
+.cartridge-github :is(svg, img) { max-width: 100%; }
+.cartridge-github :is(img, .report-chart svg) { display: block; height: auto; }
+.cartridge-github a { color: var(--a); text-underline-offset: 3px; }
+.metrics-cartridge-github #metrics-end { width: 100%; height: 0; }
+
+.metrics-cartridge-github.columns .cartridge-github {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(420px, 50%)), 1fr));
+  column-gap: 0;
+  align-items: start;
+}
+.cartridge-github :is(.hero, footer, .warnings, .error) { grid-column: 1 / -1; }
+
+/* Profile */
+.cartridge-github .scene { position: relative; }
+.cartridge-github .landscape { display: block; width: 100%; height: auto; border-radius: 6px; }
+.cartridge-github .scene h1 {
+  position: absolute;
+  top: 9%;
+  left: 4.58%;
+  width: 51%;
+  color: #ffffff;
+  text-shadow: 0 0.83cqw #081513;
+  font: 400 10.83cqw/1 var(--pixel);
+  letter-spacing: .019em;
+  text-transform: uppercase;
+}
+.cartridge-github .scene h1.long { font-size: 6.25cqw; line-height: .93; text-shadow: 0 .55cqw #081513; }
+.cartridge-github .game { padding: 7px 15px 0; }
+.cartridge-github .repository-name { font: 750 16px/1.3 var(--sans); color: var(--a); }
+.cartridge-github .total, .cartridge-github .facts span, .cartridge-github .stage h2, .cartridge-github footer { text-transform: uppercase; }
+.cartridge-github .total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 7px;
+  margin-bottom: 7px;
+  color: var(--a);
+  letter-spacing: .025em;
+}
+.cartridge-github .facts b, .cartridge-github .total b, .cartridge-github .num { font: 400 30px/1 var(--pixel); letter-spacing: .015em; }
+.cartridge-github .total b { font-size: 36px; }
+.cartridge-github .total small, .cartridge-github .stage h2 small { margin-left: auto; font: 500 11px var(--mono); letter-spacing: .055em; white-space: nowrap; }
+.cartridge-github .total small { color: var(--dim); }
+.cartridge-github .xp { display: flex; align-items: end; gap: 2px; height: 43px; }
+.cartridge-github .xp i {
+  flex: 1;
+  background: linear-gradient(to top, #155632 0 10px, #238c46 10px 20px, #40c463 20px 30px, #afffb7 30px);
+  mask: repeating-linear-gradient(to top, black 0 4px, transparent 4px 5px);
+}
+.cartridge-github .facts { display: grid; grid-template-columns: repeat(3, 1fr); }
+.cartridge-github .facts:not(:first-child) { border-top: 2px dashed var(--rule); margin-top: 11px; padding-top: 13px; }
+.cartridge-github .facts span { display: block; color: var(--dim); font-size: 11px; letter-spacing: .04em; }
+.cartridge-github .facts b { display: block; margin-top: 3px; }
+.cartridge-github .large-counts b { font-size: min(30px, 6.5cqw); }
+
+/* Stage frames and save slot */
+.cartridge-github .stage {
+  margin: 0 11px;
+  padding: 14px 15px 15px;
+  background: var(--panel);
+  box-shadow: 0 2px var(--edge), 0 -2px var(--edge), 2px 0 var(--edge), -2px 0 var(--edge), inset 0 2px #212830;
+}
+.cartridge-github .stage:first-child { margin-top: 10px; }
+.cartridge-github .stage:last-child { margin-bottom: 10px; }
+.cartridge-github .stage h2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+  color: #f0f6fc;
+  font: 400 23px/1.02 var(--pixel);
+  letter-spacing: .02em;
+}
+.cartridge-github .stage h2 small { color: #a2abb6; }
+.cartridge-github .sprite { flex: none; width: 22px; height: 20px; }
+.cartridge-github footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 0 13px 9px;
+  color: var(--d);
+  font-size: 11px;
+  letter-spacing: .015em;
+}
+.cartridge-github footer span { color: var(--a); }
+.cartridge-github footer .sprite { width: 17px; height: 17px; }
+.cartridge-github time { color: #9aa6b2; margin-left: auto; }
+
+/* Language distribution and push history */
+.cartridge-github .between, .cartridge-github .hours, .cartridge-github .months { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cartridge-github .right { flex: none; max-width: 52%; text-align: right; }
+.cartridge-github .legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 22px; }
+.cartridge-github .legend b { font-size: 12px; }
+.cartridge-github .legend .small { display: inline-block; max-width: 100%; }
+.cartridge-github .dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; }
+.cartridge-github .dist, .cartridge-github .strip, .cartridge-github .mark { display: flex; gap: 2px; height: 10px; margin-bottom: 13px; mask: repeating-linear-gradient(90deg, black 0 9px, transparent 9px 11px); }
+.cartridge-github .mark { height: 5px; margin: 4px 0 0; background: var(--rule); }
+.cartridge-github .mark i { background: var(--a); }
+.cartridge-github .hours, .cartridge-github .months { color: var(--dim); font-size: 12px; }
+.cartridge-github .hours b { color: var(--ink); }
+.cartridge-github .months { font-size: 11px; margin-top: 5px; }
+.cartridge-github .habit-hours + .habit-days { margin-top: 14px; }
+.cartridge-github .habit-days .chart { height: 36px; }
+.cartridge-github .habit-days .months { justify-content: space-around; gap: 0; }
+.cartridge-github .chart {
+  display: flex;
+  align-items: end;
+  height: 65px;
+  gap: 5px;
+  margin-top: 10px;
+  background: repeating-linear-gradient(to top, var(--rule) 0 1px, transparent 1px 33%);
+}
+.cartridge-github .chart i {
+  flex: 1;
+  background: var(--b);
+  opacity: .82;
+  mask: repeating-linear-gradient(to top, black 0 4px, transparent 4px 6px);
+}
+.cartridge-github .chart i.peak { background: #8af296; opacity: 1; }
+
+/* Repositories, activity and media */
+.cartridge-github .entry { padding: 13px 0; }
+.cartridge-github .entry:first-child { padding-top: 0; }
+.cartridge-github .entry:last-child { padding-bottom: 0; }
+.cartridge-github .entry + .entry { border-top: 1px solid var(--rule); }
+.cartridge-github .caption, .cartridge-github .prose { color: var(--dim); margin-top: 4px; font-family: var(--sans); letter-spacing: -.01em; }
+.cartridge-github .repo b, .cartridge-github .event b, .cartridge-github .identity { font: 750 14px/1.48 var(--sans); letter-spacing: -.01em; }
+.cartridge-github .row { display: flex; gap: 8px; align-items: center; }
+.cartridge-github .info { gap: 6px 16px; margin-top: 7px; flex-wrap: wrap; }
+.cartridge-github .info svg, .cartridge-github .starval svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+.cartridge-github .starval svg { color: #56d364; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.cartridge-github .stack { display: grid; gap: 16px; }
+.cartridge-github .event { position: relative; padding-left: 32px; }
+.cartridge-github .event i { position: absolute; top: 0; left: 0; padding: 4px; width: 23px; height: 23px; background: #222b33; color: var(--evt, var(--a)); }
+.cartridge-github .event i svg { width: 100%; height: 100%; }
+.cartridge-github .event:not(:last-child)::after { content: ""; position: absolute; top: 28px; left: 11px; bottom: -11px; border-left: 1px solid var(--rule); }
+.cartridge-github .musicpic { flex: none; width: 44px; }
+.cartridge-github .track { gap: 12px; }
+.cartridge-github .track:not(:first-child) { margin-top: 10px; }
+.cartridge-github .strip { margin-top: 4px; }
+.cartridge-github .strip + .small { margin: -5px 0 14px; }
+.cartridge-github .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.cartridge-github .tags span { background: #25342b; color: var(--a); padding: 4px 9px; }
+.cartridge-github .tokens { display: grid; margin-top: 13px; grid-template-columns: 2fr 1fr 1fr; gap: 8px 12px; align-items: baseline; }
+.cartridge-github .tokens > :nth-child(3n), .cartridge-github .tokens > :nth-child(3n+2) { text-align: right; }
+
+/* Structured plugin output */
+.cartridge-github .stage h3 { color: var(--a); font: 400 20px/1.2 var(--pixel); margin-bottom: 6px; }
+.cartridge-github .stage :is(h3, dl):not(:first-child) { margin-top: 14px; }
+.cartridge-github .stage p:not(:first-child), .cartridge-github .prose > * + * { margin-top: 7px; }
+.cartridge-github .small, .cartridge-github .info, .cartridge-github .empty, .cartridge-github .stat-detail, .cartridge-github .report-subtitle, .cartridge-github .tokens strong { color: var(--dim); font-size: 12px; }
+.cartridge-github .hi, .cartridge-github .added, .cartridge-github .token.inserted, .cartridge-github .stat-bar { color: var(--a); }
+.cartridge-github .deleted, .cartridge-github .token.deleted { color: var(--c); }
+.cartridge-github .stat-status { color: var(--d); }
+.cartridge-github .stat-bar-empty { color: var(--edge); }
+.cartridge-github .stat-bar { font-size: 10px; letter-spacing: -.05em; }
+.cartridge-github .report-kv, .cartridge-github .report-table__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 5px 12px; }
+.cartridge-github .report-kv dt, .cartridge-github .report-kv__key { color: var(--dim); }
+.cartridge-github .report-kv dd, .cartridge-github .report-kv__value, .cartridge-github .report-table__row > :nth-child(2) { text-align: right; }
+.cartridge-github .report-table__row { grid-template-columns: 3fr 2fr; padding: 4px 0; }
+.cartridge-github .report-table__row > :only-child { grid-column: 1 / -1; }
+.cartridge-github .report-list { margin: 0; padding-left: 18px; list-style-type: square; }
+.cartridge-github .report-list li::marker { color: var(--b); }
+.cartridge-github .report-list li + li { margin-top: 7px; }
+.cartridge-github .report-list .report-list { margin-top: 4px; }
+.cartridge-github .stage table { width: 100%; table-layout: fixed; border-collapse: collapse; color: inherit; font-size: 12px; }
+.cartridge-github .stage :is(th, td) { padding: 5px 4px; text-align: left; vertical-align: top; }
+.cartridge-github .stage thead th { color: var(--dim); vertical-align: bottom; border-bottom: 1px dashed var(--edge); }
+.cartridge-github .stage tbody tr + tr { border-top: 1px solid var(--rule); }
+.cartridge-github .stage .stat-number { text-align: right; }
+.cartridge-github .stat-index { width: 4ch; }
+.cartridge-github .stat-table--hours th:nth-child(odd) { width: 5ch; }
+.cartridge-github .stage :is(pre, code), .cartridge-github .report-text { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.cartridge-github .report-text { white-space: pre-line; }
+.cartridge-github .prose blockquote { margin: 6px 0; border-left: 2px solid var(--b); padding-left: 10px; }
+.cartridge-github .clamped { display: -webkit-box; -webkit-line-clamp: var(--line-limit); -webkit-box-orient: vertical; overflow: clip; }
+.cartridge-github .report-chart { margin-top: 9px; color: var(--dim); }
+.cartridge-github .report-chart > svg { margin: 0 !important; }
+.cartridge-github [data-partial="lines"] .report-chart > svg > path:first-of-type { fill: #32b958; }
+.cartridge-github [data-partial="lines"] .report-chart > svg > path:last-of-type { fill: #536171; }
+.cartridge-github .warnings, .cartridge-github .error { border-left: 3px solid currentColor; padding: 6px 10px; color: var(--a); }
+.cartridge-github .error { color: var(--c); }
+.cartridge-github .skyline { display: grid; }
+.cartridge-github .skyline-frame { grid-area: 1/1; opacity: 0; animation: skyline-frame calc(var(--frames) * .15s) steps(1, end) calc(var(--frame) * .15s) infinite; }
+.cartridge-github .skyline-first { opacity: 1; }
+.no-animations .cartridge-github * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .cartridge-github * { animation: none !important; }
+}
+@container (max-width: 420px) {
+  .cartridge-github .stage { padding: 12px; margin-inline: 8px; }
+  .cartridge-github .stage h2 { font-size: 20px; gap: 7px; }
+  .cartridge-github .stage h2 small, .cartridge-github .total small, .cartridge-github .facts span { font-size: 10px; letter-spacing: .01em; }
+  .cartridge-github .game { padding-inline: 8px; }
+  .cartridge-github .facts:not(.large-counts) b, .cartridge-github .num { font-size: 27px; }
+  .cartridge-github .total { font-size: 11px; }
+  .cartridge-github .total b { font-size: 31px; }
+  .cartridge-github .legend { grid-template-columns: 1fr; }
+  .cartridge-github .chart { gap: 3px; }
+  .cartridge-github .stage :is(th, td) { padding-inline: 2px; font-size: 11px; }
+}

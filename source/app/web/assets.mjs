@@ -5,7 +5,9 @@ import octicons from "@primer/octicons"
 export function templates(conf, all = false) {
   const {enabled} = conf.settings.templates
   return Object.entries(conf.templates).map(([name, {partials}]) => ({
-    name, partials, enabled: all || !enabled.length || enabled.includes(name),
+    name, partials,
+    label: name === "cartridge-github" ? "Cartridge GitHub" : name.charAt(0).toUpperCase() + name.slice(1),
+    enabled: all || !enabled.length || enabled.includes(name),
   }))
 }
 
@@ -30,7 +32,13 @@ const names = [
   "plug",
 ]
 const symbols = names.map(name => `<symbol id="${name}" viewBox="0 0 16 16">${octicons[name].heights[16].path}</symbol>`)
-const landscape = readFileSync(new URL("../../templates/cartridge/partials/_landscape.ejs", import.meta.url), "utf8")
+function cartridgeThumbnail(template, background, bar, peak) {
+  const landscape = readFileSync(new URL(`../../templates/${template}/partials/_landscape.ejs`, import.meta.url), "utf8")
+  return `
+    <rect width="100" height="60" fill="${background}"/>
+    ${landscape.replace("<svg ", '<svg y="2" width="100" height="34" ')}
+    ${Array.from({length: 22}, (_, i) => `<rect x="${6 + 4*i}" y="${53 - i*11%12}" width="3" height="${i*11%12 + 2}" fill="${i%3 ? bar : peak}"/>`).join("")}`
+}
 const thumbnails = {
   bento: `
     <rect width="100" height="60" fill="#e9e8f4"/>
@@ -43,10 +51,8 @@ const thumbnails = {
     <rect x="66" y="24" width="27" height="13" rx="3" fill="#ffbf9f"/>
     <rect x="7" y="40" width="86" height="15" rx="4" fill="white"/>
     <path d="M11 45h78M11 50h78" stroke="#b5a6ec" stroke-width="3" stroke-dasharray="3 1"/>`,
-  cartridge: `
-    <rect width="100" height="60" fill="#19142f"/>
-    ${landscape.replace("<svg ", '<svg y="2" width="100" height="34" ')}
-    ${Array.from({length: 22}, (_, i) => `<rect x="${6 + 4*i}" y="${53 - i*11%12}" width="3" height="${i*11%12 + 2}" fill="${i%3 ? "#a88afc" : "#ff9fc4"}"/>`).join("")}`,
+  cartridge: cartridgeThumbnail("cartridge", "#19142f", "#a88afc", "#ff9fc4"),
+  "cartridge-github": cartridgeThumbnail("cartridge-github", "#0d1117", "#238c46", "#56d364"),
   ticket: `
     <rect width="100" height="60" fill="#fffbea"/>
     <path fill="#1146c4" d="M0 0h100v13H0z"/>

@@ -1702,7 +1702,7 @@
       }
     }
     //Keep the long profile calendar independent of the optional calendar plugin.
-    if (!q.repo && data.base?.header && ["bento", "cartridge", "ticket"].includes(set.templates.selected)) {
+    if (!q.repo && data.base?.header && ["bento", "cartridge", "cartridge-github", "ticket"].includes(set.templates.selected)) {
       const calendar = data.user.calendar.contributionCalendar
       calendar.totalContributions = 0
       const today = new Date()

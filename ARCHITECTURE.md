@@ -53,7 +53,7 @@ The renderer uses Puppeteer to measure the final `#metrics-end` marker and obtai
 
 Nested charts need their own valid coordinate system, not just valid XML. For example, the lines plugin emits a `viewBox` and reserves space for axis labels so responsive sizing does not clip them. Browser bounding-box checks cover failures that string and XML assertions cannot detect.
 
-Bento, Cartridge and Ticket register report sections in each template’s `partials/_.json`. The renderer looks for EJS partials in the selected template first, then in `source/app/metrics/report/partials/`. Each template supplies its own header, styles and fonts.
+Bento, Cartridge, Cartridge GitHub and Ticket register report sections in each template’s `partials/_.json`. The renderer looks for EJS partials in the selected template first, then in `source/app/metrics/report/partials/`. Cartridge GitHub uses the Cartridge header with its own landscape, icons and stylesheet.
 
 ## Source of generated files
 
@@ -76,7 +76,7 @@ Change generator inputs before regenerating outputs. Generated example workflows
 - `regressions.test.js` checks runtime edge cases and recovery.
 - `integrations.test.js` exercises provider behavior using fixtures.
 - `rendering.test.js` checks consumer-visible rendering behavior, including actual Chromium chart bounds.
-- `tests/fixtures/report.mjs` exercises each registered section in Bento, Cartridge and Ticket with seeded data, disabled states and escaped errors.
+- `tests/fixtures/report.mjs` exercises each registered section in Bento, Cartridge, Cartridge GitHub and Ticket with seeded data, disabled states and escaped errors.
 - `metrics.test.js` covers the broader Action, web, and placeholder scenario matrix.
 - `presets.test.js` covers an explicitly configured preset checkout.
 

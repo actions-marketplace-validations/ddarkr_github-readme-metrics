@@ -10,4 +10,5 @@ Templates lets you change general appearance of rendered metrics.
 * [Bento <sub>`bento`</sub>](/source/templates/bento/README.md)
 * [Cartridge <sub>`cartridge`</sub>](/source/templates/cartridge/README.md)
 * [Ticket <sub>`ticket`</sub>](/source/templates/ticket/README.md)
+* [Cartridge GitHub <sub>`cartridge-github`</sub>](/source/templates/cartridge-github/README.md)
 * [📕 Community templates <sub>`community`</sub>](/source/templates/community/README.md)

@@ -1,0 +1,32 @@
+- name: Profile with weekly contributions
+  uses: ddarkr/github-readme-metrics@master
+  with:
+    template: cartridge-github
+    filename: metrics.cartridge-github.svg
+    token: ${{ secrets.METRICS_TOKEN }}
+    base: header, metadata
+    config_order: base.header, languages, habits, repositories, activity, lines
+    plugin_languages: yes
+    plugin_languages_limit: 4
+    plugin_languages_details: percentage
+    plugin_habits: yes
+    plugin_habits_charts: yes
+    plugin_repositories: yes
+    plugin_repositories_pinned: 3
+    plugin_activity: yes
+    plugin_activity_limit: 3
+    plugin_activity_timestamps: yes
+    plugin_lines: yes
+    plugin_lines_sections: history
+
+- name: Repository overview
+  uses: ddarkr/github-readme-metrics@master
+  with:
+    template: cartridge-github
+    filename: metrics.cartridge-github.repository.svg
+    token: ${{ secrets.METRICS_TOKEN }}
+    repo: metrics
+    base: header, repositories, metadata
+    plugin_languages: yes
+    plugin_followup: yes
+    plugin_followup_sections: repositories

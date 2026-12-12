@@ -1,0 +1,16 @@
+name: Cartridge GitHub
+description: |
+  A moonlit pixel-art landscape with charcoal panels, white headings and
+  green contribution bars. Each enabled section gets its own numbered stage.
+examples:
+  default: https://raw.githubusercontent.com/ddarkr/github-readme-metrics/master/.github/readme/imgs/cartridge-github.png
+index: 7
+supports:
+  - user
+  - organization
+  - repository
+formats:
+  - svg
+  - png
+  - jpeg
+  - json

@@ -11,11 +11,14 @@ const categories = ["core", "github", "social", "community"]
 //Environment
 const env = {ghactions: `${process.env.GITHUB_ACTIONS}` === "true"}
 
-export const reportTemplates = ["bento", "cartridge", "ticket"]
+export const reportTemplates = ["bento", "cartridge", "cartridge-github", "ticket"]
 
 //Local template files override the shared report content.
 export function templateViews(directory, name) {
   const views = [path.join(directory, name)]
+  //Use the original header with the selected Cartridge artwork.
+  if (name === "cartridge-github")
+    views.push(path.join(directory, "cartridge"))
   if (reportTemplates.includes(name))
     views.push(path.join(directory, "../app/metrics/report"))
   return views
