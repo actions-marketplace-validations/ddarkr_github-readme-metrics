@@ -13,6 +13,7 @@ import mocks from "../../../tests/mocks/index.mjs"
 import metrics from "../metrics/index.mjs"
 import presets from "../metrics/presets.mjs"
 import setup from "../metrics/setup.mjs"
+import {icons, templates} from "./assets.mjs"
 
 /**App */
 export default async function({sandbox = false} = {}) {
@@ -112,7 +113,7 @@ export default async function({sandbox = false} = {}) {
       .map(([key, value]) => [key, key === "core" ? {...value, web: Object.fromEntries(Object.entries(value.web).filter(([key]) => /^config[.]/.test(key)).map(([key, value]) => [key.replace(/^config[.]/, ""), value]))} : value]),
   )
   const enabled = Object.entries(metadata).filter(([_name, {category}]) => category !== "core").map(([name]) => ({name, category: metadata[name]?.category ?? "community", deprecated: metadata[name]?.deprecated ?? false, enabled: plugins[name]?.enabled ?? false}))
-  const templates = Object.entries(Templates).map(([name]) => ({name, enabled: (conf.settings.templates.enabled.length ? conf.settings.templates.enabled.includes(name) : true) ?? false}))
+  const catalog = templates(conf)
   const actions = {flush: new Map()}
   const requests = {rest: {limit: 0, used: 0, remaining: 0, reset: NaN}, graphql: {limit: 0, used: 0, remaining: 0, reset: NaN}, search: {limit: 0, used: 0, remaining: 0, reset: NaN}}
   let _requests_refresh = false
@@ -135,16 +136,22 @@ export default async function({sandbox = false} = {}) {
     }, 15 * 1000)
   }
   //Web
-  app.get("/", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/index.html`))
-  app.get("/index.html", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/index.html`))
-  app.get("/favicon.ico", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/favicon.png`))
+  app.get(["/", "/index.html"], limiter, (req, res) => {
+    if (conf.settings.modes.includes("embed"))
+      return res.sendFile(`${conf.paths.statics}/index.html`)
+    res.redirect(`/insights${new url.URL(req.originalUrl, "http://localhost").search}`)
+  })
+  app.get("/.icons.svg", (_req, res) => res.type("svg").send(icons))
+  app.get(["/.metrics.svg", "/favicon.ico"], (_req, res) => res.sendFile(`${conf.paths.statics}/metrics.svg`))
+  app.get("/.css/metrics.css", (_req, res) => res.sendFile(`${conf.paths.statics}/metrics.css`))
+  app.get("/.js/metrics.mjs", (_req, res) => res.sendFile(`${conf.paths.statics}/metrics.mjs`))
   app.get("/.favicon.png", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/favicon.png`))
   app.get("/.opengraph.png", limiter, (req, res) => conf.settings.web?.opengraph ? res.redirect(conf.settings.web?.opengraph) : res.sendFile(`${conf.paths.statics}/opengraph.png`))
   //Plugins and templates
   app.get("/.plugins", limiter, (req, res) => res.status(200).json(enabled))
   app.get("/.plugins.base", limiter, (req, res) => res.status(200).json(conf.settings.plugins.base.parts))
   app.get("/.plugins.metadata", limiter, (req, res) => res.status(200).json(metadata))
-  app.get("/.templates", limiter, (req, res) => res.status(200).json(templates))
+  app.get("/.templates", limiter, (req, res) => res.status(200).json(catalog))
   app.get("/.templates/:template", limiter, (req, res) => req.params.template in conf.templates ? res.status(200).json(conf.templates[req.params.template]) : res.sendStatus(404))
   for (const template in conf.templates)
     for (const view of conf.templates[template].views)
@@ -164,7 +171,6 @@ export default async function({sandbox = false} = {}) {
   app.get("/.css/style.vars.css", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/style.vars.css`))
   app.get("/.css/style.prism.css", limiter, (req, res) => res.sendFile(`${conf.paths.node_modules}/prismjs/themes/prism-tomorrow.css`))
   //Scripts
-  app.get("/.js/app.js", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/app.js`))
   app.get("/.js/ejs.min.js", limiter, (req, res) => res.sendFile(`${conf.paths.node_modules}/ejs/ejs.min.js`))
   app.get("/.js/faker.min.js", limiter, (req, res) => res.set({"Content-Type": "text/javascript"}).send("import {faker} from '/.js/faker/index.mjs';globalThis.faker=faker;globalThis.placeholder.init(globalThis)"))
   app.use("/.js/faker", express.static(`${conf.paths.node_modules}/@faker-js/faker/dist/esm`))
@@ -413,10 +419,11 @@ export default async function({sandbox = false} = {}) {
   if (conf.settings.modes.includes("embed")) {
     console.debug("metrics/app > setup embed mode")
     //Static routes
-    app.get("/embed/", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/embed/index.html`))
-    app.get("/embed/index.html", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/embed/index.html`))
+    app.get("/embed/", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/index.html`))
+    app.get("/embed/index.html", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/index.html`))
     app.use("/.placeholders", express.static(`${conf.paths.statics}/embed/placeholders`))
-    app.get("/.js/embed/app.js", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/embed/app.js`))
+    app.get("/.css/editor.css", (_req, res) => res.sendFile(`${conf.paths.statics}/embed/editor.css`))
+    app.get("/.js/embed/app.mjs", (_req, res) => res.sendFile(`${conf.paths.statics}/embed/app.mjs`))
     app.get("/.js/embed/app.placeholder.js", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/embed/app.placeholder.js`))
     //App routes
     app.get("/:login/:repository?", ...middlewares, async (req, res, next) => {
@@ -581,7 +588,7 @@ export default async function({sandbox = false} = {}) {
       `Mocked data               │ ${conf.settings.mocked ?? false}`,
       "── Content ────────────────────────────────────────────────────────",
       `Plugins enabled           │ ${enabled.map(({name}) => name).join(", ")}`,
-      `Templates enabled         │ ${templates.filter(({enabled}) => enabled).map(({name}) => name).join(", ")}`,
+      `Templates enabled         │ ${catalog.filter(({enabled}) => enabled).map(({name}) => name).join(", ")}`,
       "── OAuth ──────────────────────────────────────────────────────────",
       `Client id                 │ ${conf.settings.oauth?.id ?? "(none)"}`,
       "── Extras ─────────────────────────────────────────────────────────",

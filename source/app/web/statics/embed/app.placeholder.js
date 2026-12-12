@@ -11,7 +11,7 @@
     let probability = 1
     const values = []
     for (let i = 0; i < length - 1; i++) {
-      const value = Math.random() * probability
+      const value = faker.number.float({min: .2, max: .6}) * probability
       values.push(value)
       probability -= value
     }
@@ -37,6 +37,7 @@
     const options = set.plugins.options
     const q = {...options}
     const fixtureImage = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mOcOnfpfwAGfgLYttYINwAAAABJRU5ErkJggg=="
+    const languages = ["TypeScript", "Rust", "Python", "Go", "JavaScript", "Kotlin", "Swift", "Ruby"]
     const data = {
       //Template elements
       style,
@@ -102,7 +103,7 @@
       account: "user",
       user: {
         databaseId: faker.number.int(10000000),
-        name: "(placeholder)",
+        name: set.user || "Metrics",
         login: set.user || "metrics",
         createdAt: `${faker.date.past({years: 10})}`,
         avatarUrl: set.avatar,
@@ -508,8 +509,8 @@
                 files: faker.number.int(1000),
                 days: Number(options["languages.recent.days"]),
               },
-              favorites: distribution(options["languages.limit"] || 8).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
-              recent: distribution(options["languages.limit"] || 8).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
+              favorites: distribution(options["languages.limit"] || 8).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : languages[index] || faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
+              recent: distribution(options["languages.limit"] || 8).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : languages[index] || faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
               get verified() {
                 return options["languages.indepth"] ? {signature: faker.number.int(this.commits)} : null
               },
@@ -571,13 +572,7 @@
                   return Object.keys(this.hours).filter(key => /^\d+$/.test(key)).map(key => [key, this.hours[key]]).sort((a, b) => b[1] - a[1]).shift()?.[0]
                 },
                 hours: {
-                  [faker.number.int(23)]: faker.number.int(10),
-                  [faker.number.int(23)]: faker.number.int(10),
-                  [faker.number.int(23)]: faker.number.int(10),
-                  [faker.number.int(23)]: faker.number.int(10),
-                  [faker.number.int(23)]: faker.number.int(10),
-                  [faker.number.int(23)]: faker.number.int(10),
-                  [faker.number.int(23)]: faker.number.int(10),
+                  ...Array.from({length: 24}, (_, hour) => faker.number.int(hour < 6 ? 4 : 30)),
                   get max() {
                     return Object.keys(this).filter(key => /^\d+$/.test(key)).map(key => [key, this[key]]).sort((a, b) => b[1] - a[1]).shift()?.[1]
                   },
@@ -605,7 +600,7 @@
                   return Object.entries(this.languages)
                 },
                 get languages() {
-                  return Object.fromEntries(distribution(4).map(value => [faker.lorem.word(), value]))
+                  return Object.fromEntries(distribution(4).map((value, index) => [languages[index], value]))
                 },
               },
             },

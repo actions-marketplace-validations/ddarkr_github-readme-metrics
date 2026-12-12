@@ -4,6 +4,8 @@ import paths from "path"
 import url from "url"
 import setup from "../../source/app/metrics/setup.mjs"
 
+import {icons, templates} from "../../source/app/web/assets.mjs"
+
 //Paths
 const __metrics = paths.join(paths.dirname(url.fileURLToPath(import.meta.url)), "../..")
 const __node_modules = paths.join(paths.join(__metrics, "node_modules"))
@@ -16,8 +18,7 @@ const __preview_templates = paths.join(__preview, ".templates")
 const __preview_templates_ = paths.join(__preview, ".templates_")
 
 //Extract from web server
-const {conf, Templates} = await setup({log: false})
-const templates = Object.entries(Templates).map(([name]) => ({name, enabled: true}))
+const {conf} = await setup({log: false})
 const metadata = Object.fromEntries(
   Object.entries(conf.metadata.plugins)
     .map(([key, value]) => [key, Object.fromEntries(Object.entries(value).filter(([key]) => ["name", "icon", "category", "web", "supports", "scopes"].includes(key)))])
@@ -40,7 +41,7 @@ fs.copyFile(paths.join(__web, "opengraph.png"), paths.join(__preview, ".opengrap
 fs.writeFile(paths.join(__preview, ".plugins"), JSON.stringify(enabled))
 fs.writeFile(paths.join(__preview, ".plugins.base"), JSON.stringify(conf.settings.plugins.base.parts))
 fs.writeFile(paths.join(__preview, ".plugins.metadata"), JSON.stringify(metadata))
-fs.writeFile(paths.join(__preview, ".templates__"), JSON.stringify(templates))
+fs.writeFile(paths.join(__preview, ".templates__"), JSON.stringify(templates(conf, true)))
 for (const template in conf.templates) {
   fs.writeFile(paths.join(__preview_templates_, template), JSON.stringify(conf.templates[template]))
   const __preview_partials = paths.join(__preview_templates, template, "partials")
@@ -56,7 +57,14 @@ fs.copyFile(paths.join(__web, "style.css"), paths.join(__preview_css, "style.css
 fs.copyFile(paths.join(__web, "style.vars.css"), paths.join(__preview_css, "style.vars.css"))
 fs.copyFile(paths.join(__node_modules, "prismjs/themes/prism-tomorrow.css"), paths.join(__preview_css, "style.prism.css"))
 //Scripts
-fs.writeFile(paths.join(__preview_js, "app.js"), `${await fs.readFile(paths.join(__web, "app.js"))}`)
+await fs.writeFile(paths.join(__preview, ".icons.svg"), icons)
+await fs.copyFile(paths.join(__web, "metrics.svg"), paths.join(__preview, ".metrics.svg"))
+await fs.copyFile(paths.join(__web, "metrics.css"), paths.join(__preview_css, "metrics.css"))
+await fs.copyFile(paths.join(__web, "metrics.mjs"), paths.join(__preview_js, "metrics.mjs"))
+await fs.copyFile(paths.join(__web, "embed/editor.css"), paths.join(__preview_css, "editor.css"))
+await fs.writeFile(paths.join(__preview, ".extras"), "true")
+await fs.mkdir(paths.join(__preview, ".oauth"), {recursive: true})
+await fs.writeFile(paths.join(__preview, ".oauth/enabled"), "false")
 fs.copyFile(paths.join(__node_modules, "ejs/ejs.min.js"), paths.join(__preview_js, "ejs.min.js"))
 fs.writeFile(paths.join(__preview_js, "faker.min.js"), "import {faker} from '/.js/faker/index.mjs';globalThis.faker=faker;globalThis.placeholder.init(globalThis)")
 for (const path of [[], ["locale"]]) {
@@ -89,8 +97,8 @@ fs.writeFile(paths.join(__preview, ".hosted"), JSON.stringify({by: "metrics", li
   await fs.mkdir(__preview_embed, {recursive: true})
   await fs.mkdir(__preview_embed_placeholders, {recursive: true})
   await fs.mkdir(__preview_embed_js, {recursive: true})
-  fs.writeFile(paths.join(__preview_embed, "index.html"), `${await fs.readFile(paths.join(__web_embed, "index.html"))}`)
-  fs.writeFile(paths.join(__preview_embed_js, "app.js"), `${await fs.readFile(paths.join(__web_embed, "app.js"))}`)
+  fs.writeFile(paths.join(__preview_embed, "index.html"), `${await fs.readFile(paths.join(__web, "index.html"))}`)
+  fs.writeFile(paths.join(__preview_embed_js, "app.mjs"), `${await fs.readFile(paths.join(__web_embed, "app.mjs"))}`)
   fs.writeFile(paths.join(__preview_embed_js, "app.placeholder.js"), `${await fs.readFile(paths.join(__web_embed, "app.placeholder.js"))}`)
   for (const file of await fs.readdir(__web_embed_placeholders))
     fs.copyFile(paths.join(__web_embed_placeholders, file), paths.join(__preview_embed_placeholders, file))

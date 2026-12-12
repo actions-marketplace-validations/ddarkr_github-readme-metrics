@@ -156,6 +156,13 @@ function example(template, input) {
   return reports.includes(template) ? {...input, template} : input
 }
 
+//Browser integration shares the sandbox with the web and placeholder tests.
+test("Web editor keeps template, plugin and account selections consistent", async () => {
+  await require("node:util").promisify(processes.execFile)(process.execPath, [
+    path.join(__dirname, "fixtures/web.mjs"), String(web.port),
+  ], {timeout: 45000})
+})
+
 //Tests run
 describe("GitHub Action", () =>
   describe.each([

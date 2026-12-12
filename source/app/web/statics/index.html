@@ -1,105 +1,172 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
   <head>
     <meta charset="utf-8">
-    <title>Metrics</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="An image generator with 20+ metrics about your GitHub account such as activity, community, repositories, coding habits, website performances, music played, starred topics, etc. that you can put on your profile or elsewhere !">
-    <meta name="author" content="lowlighter">
+    <title>리포트 만들기 · Metrics</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="GitHub 활동 리포트를 꾸미고 README에 넣을 수 있는 코드로 내보내세요.">
     <meta property="og:image" content="/.opengraph.png">
-    <link rel="icon" href="/.favicon.png">
-    <link rel="stylesheet" href="/.css/style.vars.css?v=3.34">
-    <link rel="stylesheet" href="/.css/style.css?v=3.34">
+    <link rel="icon" href="/.metrics.svg">
+    <link rel="stylesheet" href="/.css/metrics.css">
+    <link rel="stylesheet" href="/.css/editor.css">
   </head>
   <body>
-    <!-- Vue app -->
-    <main :class="[palette]">
-      <template>
-
-        <header :class="{beta}">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
-          <a href="/">Metrics {{ version }}</a>
-          <div class="grow"></div>
-          <a class="oauth-github" :href="`/.oauth?${params}`" v-if="oauth">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
-            <template v-if="requests.login">
-              Signed in as {{ requests.login }}
-            </template>
-            <template v-else>
-              Sign in with GitHub
-            </template>
-          </a>
-        </header>
-
-        <section class="container" v-if="modes.includes('embed')">
-          <div class="search app">
-            <div class="about">
-              <h2>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path fill-rule="evenodd" d="M11.134 1.535C9.722 2.562 8.16 4.057 6.889 5.312 5.8 6.387 5.041 7.401 4.575 8.294a3.745 3.745 0 00-3.227 1.054c-.43.431-.69 1.066-.86 1.657a11.982 11.982 0 00-.358 1.914A21.263 21.263 0 000 15.203v.054l.75-.007-.007.75h.054a14.404 14.404 0 00.654-.012 21.243 21.243 0 001.63-.118c.62-.07 1.3-.18 1.914-.357.592-.17 1.226-.43 1.657-.861a3.745 3.745 0 001.055-3.217c.908-.461 1.942-1.216 3.04-2.3 1.279-1.262 2.764-2.825 3.775-4.249.501-.706.923-1.428 1.125-2.096.2-.659.235-1.469-.368-2.07-.606-.607-1.42-.55-2.069-.34-.66.213-1.376.646-2.076 1.155zm-3.95 8.48a3.76 3.76 0 00-1.19-1.192 9.758 9.758 0 011.161-1.607l1.658 1.658a9.853 9.853 0 01-1.63 1.142zM.742 16l.007-.75-.75.008A.75.75 0 00.743 16zM12.016 2.749c-1.224.89-2.605 2.189-3.822 3.384l1.718 1.718c1.21-1.205 2.51-2.597 3.387-3.833.47-.662.78-1.227.912-1.662.134-.444.032-.551.009-.575h-.001V1.78c-.014-.014-.112-.113-.548.027-.432.14-.995.462-1.655.942zM1.62 13.089a19.56 19.56 0 00-.104 1.395 19.55 19.55 0 001.396-.104 10.528 10.528 0 001.668-.309c.526-.151.856-.325 1.011-.48a2.25 2.25 0 00-3.182-3.182c-.155.155-.329.485-.48 1.01a10.515 10.515 0 00-.309 1.67z"></path></svg>
-                Create your own metrics
-              </h2>
-              <small>
-                Choose among dozens of plugins and hundreds of options to craft your own custom metrics infographics. Preview renders and auto-generate a configuration file!
-              </small>
-            </div>
-            <div class="inputs">
-              <input type="text" v-model="user2" @keyup.enter="embed">
-              <button @click="embed">
-                Let's start!
+    <main v-cloak>
+      <metrics-header active="embed" :user="user" :oauth="oauth" :login="requests.login" @theme="theme = $event"></metrics-header>
+      <p class="metrics-wrap notice" role="alert" v-if="failure">{{ failure }} <a href="">다시 시도</a></p>
+      <div class="metrics-wrap editor" v-if="ready">
+        <section class="settings" ref="settings">
+          <h1>리포트 설정</h1>
+          <form @submit.prevent="generate">
+            <label for="login">GitHub 아이디</label>
+            <div class="account">
+              <metric-icon name="mention"></metric-icon>
+              <input id="login" v-model.trim="user" placeholder="사용자 또는 조직" spellcheck="false" required
+                maxlength="39" :disabled="pending">
+              <button :disabled="!canGenerate" title="실제 GitHub 데이터로 미리보기">
+                {{ pending ? '생성 중…' : '불러오기' }}
               </button>
             </div>
+          </form>
+          <p class="error" v-if="user && !valid">GitHub 아이디만 입력하세요.</p>
+          <p class="notice" v-if="limited">GitHub 요청 한도를 소진했습니다. {{ reset }} 이후 다시 시도하세요.</p>
+          <p class="notice" v-if="preview">이 미리보기 서버에서는 metrics.lecoq.io가 리포트를 생성합니다.</p>
+
+          <div class="heading">
+            <h2>템플릿</h2>
+            <button v-if="templates.length > 3" @click="all = !all" :aria-expanded="String(all)">
+              {{ all ? '접기' : '전체 보기' }} <metric-icon name="chevron-down"></metric-icon>
+            </button>
           </div>
+          <div class="templates">
+            <button v-for="(item, i) in templates" :key="item.name" v-show="all || i < 3 || item === selected"
+              :aria-pressed="String(item === selected)" @click="selected = item" :disabled="pending">
+              <span class="thumb">
+                <metric-icon :name="item.name.startsWith('@') ? 'plug' : 'template-' + item.name"></metric-icon>
+                <metric-icon v-if="item === selected" name="check" class="tick"></metric-icon>
+              </span>
+              {{ item.name.charAt(0).toUpperCase() + item.name.slice(1) }}<small v-if="!item.enabled">Actions 전용</small>
+            </button>
+          </div>
+
+          <div class="heading divider">
+            <h2>표시할 지표</h2>
+            <button @click="show('plugins')"><metric-icon name="plus"></metric-icon>플러그인 찾기</button>
+          </div>
+          <div class="list">
+            <div class="plugin" v-for="plugin in pinned" :key="plugin.name">
+              <label>
+                <metric-icon :name="plugin.icon"></metric-icon>{{ plugin.label }}
+                <small v-if="plugin.deprecated">지원 종료 예정</small>
+                <small v-if="!available(plugin)">미지원</small>
+                <small v-else-if="!plugin.enabled || !supports(plugin.web[plugin.name])">Actions 전용</small>
+                <input class="switch" type="checkbox" role="switch" :checked="available(plugin) && enabled[plugin.name]" @change="enabled[plugin.name] = $event.target.checked"
+                  :disabled="pending || !available(plugin)">
+              </label>
+            </div>
+          </div>
+          <details class="advanced">
+            <summary><metric-icon name="gear"></metric-icon>고급 설정<metric-icon name="chevron-down"></metric-icon></summary>
+            <fieldset :disabled="pending">
+              <details v-for="plugin in active" :key="plugin.name" v-if="Object.keys(plugin.web).length > 1">
+                <summary>{{ plugin.label }}</summary>
+                <option-fields :inputs="plugin.web" :values="options" :omit="plugin.name" :supports="supports"></option-fields>
+              </details>
+              <details>
+                <summary>기본 섹션</summary>
+                <label v-for="(_, part) in base" :key="part">{{ sections[part] || part }}
+                  <input type="checkbox" v-model="base[part]">
+                </label>
+                <option-fields :inputs="metadata.base.web" :values="options" omit="base" :supports="supports"></option-fields>
+              </details>
+              <details>
+                <summary>렌더링 설정</summary>
+                <option-fields :inputs="metadata.core.web" :values="config" :supports="supports"></option-fields>
+              </details>
+            </fieldset>
+          </details>
+          <p class="notice" v-if="blocked.length">GitHub Actions에서만 사용할 수 있습니다. {{ blocked.join(', ') }}</p>
+          <div class="actions">
+            <button class="mobile secondary" @click="$refs.stage.scrollIntoView()">미리보기</button>
+            <button class="primary" @click="show('export')" :disabled="!valid || pending">
+              <metric-icon name="code"></metric-icon>README에 넣기
+            </button>
+          </div>
+          <details class="requests" v-if="requests.rest">
+            <summary>GitHub API 잔여 요청</summary>
+            REST {{ requests.rest.remaining }} · GraphQL {{ requests.graphql.remaining }} · Search {{ requests.search.remaining }}
+          </details>
         </section>
 
-        <section class="container" v-if="modes.includes('insights')">
-          <div class="search app">
-            <div class="about">
-              <h2>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path fill-rule="evenodd" d="M11.5 7a4.499 4.499 0 11-8.998 0A4.499 4.499 0 0111.5 7zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z"></path></svg>
-                Search a GitHub user
-              </h2>
-              <small>
-                Display rankings, highlights, contributions, repositories, user reactions, stars, commits history, used languages and recent activity from any user account!
-              </small>
-            </div>
-            <div class="inputs">
-              <input type="text" v-model="user1" @keyup.enter="insights">
-              <button @click="insights">
-                Search user!
-              </button>
-            </div>
+        <section class="stage" ref="stage" aria-label="리포트 미리보기">
+          <div class="bar">
+            <metric-icon name="book"></metric-icon>README.md
+            <small role="status">{{ pending ? '생성 중…' : generated ? '@' + user : '예시 데이터' }}</small>
+            <button class="mobile" aria-label="설정으로 돌아가기" @click="$refs.settings.scrollIntoView()"><metric-icon name="gear"></metric-icon></button>
+            <button @click="show('expand')" aria-label="크게 보기"><metric-icon name="screen-full"></metric-icon></button>
+          </div>
+          <p v-if="error" role="alert" class="error">{{ error }}</p>
+          <div class="surface" :aria-busy="String(pending)">
+            <report-frame v-if="image" :svg="image"></report-frame>
+            <p v-else-if="!error">미리보기를 준비하고 있습니다…</p>
           </div>
         </section>
-
-        <section class="container">
-          <div class="search">
-            <div class="about">
-              <small class="warning mb1" v-if="preview">
-                Metrics are rendered by <a href="https://metrics.lecoq.io/">metrics.lecoq.io</a> in preview mode.<br>
-                Any backend changes won't be reflected but client-side rendering can still be tested.
-              </small>
-              <div class="warning mb1" v-if="(!requests.rest.remaining)||(!requests.graphql.remaining)">
-                This web instance has run out of GitHub API requests.
-                Please wait until {{ rlreset }} to generate metrics again.
-              </div>
-              <small :class="{'error-text':(!requests.rest.remaining)||(!requests.graphql.remaining)}">Remaining GitHub requests<span v-if="requests.login"> for {{ requests.login }}</span>: {{ requests.rest.remaining }} REST / {{ requests.graphql.remaining }} GraphQL / {{ requests.search.remaining }} search</small>
-              <small>See the <a href="https://github.com/ddarkr/github-readme-metrics/blob/master/CONTRIBUTING.md" target="_blank">contribution guide</a> for this fork.</small>
-            </div>
-          </div>
-        </section>
-
         <footer>
-          <a href="https://github.com/ddarkr/github-readme-metrics">Repository</a>
+          <a href="https://github.com/ddarkr/github-readme-metrics">Metrics {{ version }}</a>
           <a href="https://github.com/ddarkr/github-readme-metrics/blob/master/LICENSE">License</a>
-          <a href="https://github.com/marketplace/actions/metrics-embed">GitHub Action</a>
-          <span v-if="hosted">Hosted with ❤️ by <a :href="hosted.link">{{ hosted.by }}</a></span>
+          <a href="https://github.com/ddarkr/github-readme-metrics/blob/master/CONTRIBUTING.md">기여 가이드</a>
+          <a v-if="hosted && hosted.by" :href="hosted.link">{{ hosted.by }}</a>
         </footer>
 
-      </template>
+        <dialog ref="dialog" :class="dialog" aria-labelledby="dialogTitle" @close="dialog = ''">
+          <div class="dialog-title">
+            <h2 id="dialogTitle">{{ titles[dialog] }}</h2>
+            <button aria-label="닫기" @click="$refs.dialog.close()"><metric-icon name="x"></metric-icon></button>
+          </div>
+          <template v-if="dialog === 'plugins'">
+            <input type="search" aria-label="플러그인 검색" placeholder="이름 또는 카테고리 검색" v-model.trim="search" autofocus>
+            <div class="list results">
+              <label v-for="plugin in matches" :key="plugin.name">
+                <metric-icon :name="plugin.icon"></metric-icon>{{ plugin.label }}
+                <small v-if="plugin.deprecated">지원 종료 예정</small>
+                <small v-if="!available(plugin)">미지원</small>
+                <small v-else-if="!plugin.enabled || !supports(plugin.web[plugin.name])">Actions 전용</small>
+                <small v-else>{{ plugin.category }}</small>
+                <input class="switch" type="checkbox" role="switch" :checked="available(plugin) && enabled[plugin.name]" @change="enabled[plugin.name] = $event.target.checked" :disabled="pending || !available(plugin)">
+              </label>
+              <p v-if="!matches.length">검색 결과가 없습니다.</p>
+            </div>
+            <button class="primary" @click="$refs.dialog.close()">완료</button>
+          </template>
+          <template v-if="dialog === 'export'">
+            <div class="chooser">
+              <button @click="markdown = false" :aria-pressed="String(!markdown)">GitHub Actions</button>
+              <button @click="markdown = true" :aria-pressed="String(markdown)" :disabled="!!blocked.length">서버용 Markdown</button>
+            </div>
+            <template v-if="!markdown">
+              <p><a :href="'https://github.com/' + user + '/' + user" target="_blank" rel="noopener">프로필 저장소</a>에
+                <template v-if="scopes.length"><code>METRICS_TOKEN</code> 시크릿을 등록하고 </template>워크플로를 저장하세요. 실행 후 SVG가 매일 갱신됩니다.</p>
+              <p v-if="scopes.length">필요한 권한 · {{ scopes.join(', ') }}</p>
+              <code-block title="1. .github/workflows/metrics.yml" :code="workflow"></code-block>
+              <code-block title="2. README.md" code="![Metrics](./github-metrics.svg)"></code-block>
+              <a href="https://github.com/ddarkr/github-readme-metrics/blob/master/.github/readme/partials/documentation/setup/action.md">설치 가이드</a>
+            </template>
+            <template v-else>
+              <p>GitHub에서 접근할 수 있는 Metrics 서버 주소를 사용하세요.</p>
+              <input type="url" aria-label="Metrics 서버 주소" v-model.trim="origin" placeholder="https://metrics.example.com">
+              <code-block v-if="server" title="README.md" :code="'![Metrics](' + server + path + ')'"></code-block>
+              <p v-else class="error">서버의 http 또는 https 주소를 입력하세요.</p>
+            </template>
+          </template>
+          <report-frame v-if="dialog === 'expand' && image" :svg="image"></report-frame>
+        </dialog>
+      </div>
     </main>
-    <!-- Scripts -->
+    <p id="loading" class="metrics-wrap">Metrics를 불러오는 중…</p>
     <script src="/.js/axios.min.js"></script>
     <script src="/.js/vue.min.js"></script>
-    <script src="/.js/app.js?v=3.34"></script>
+    <script src="/.js/ejs.min.js"></script>
+    <script src="/.js/embed/app.placeholder.js"></script>
+    <script type="module" src="/.js/embed/app.mjs"></script>
   </body>
 </html>
