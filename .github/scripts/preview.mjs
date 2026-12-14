@@ -99,6 +99,7 @@ fs.writeFile(paths.join(__preview, ".hosted"), JSON.stringify({by: "metrics", li
   await fs.mkdir(__preview_embed_js, {recursive: true})
   fs.writeFile(paths.join(__preview_embed, "index.html"), `${await fs.readFile(paths.join(__web, "index.html"))}`)
   fs.writeFile(paths.join(__preview_embed_js, "app.mjs"), `${await fs.readFile(paths.join(__web_embed, "app.mjs"))}`)
+  await fs.copyFile(paths.join(__web_embed, "reorder.mjs"), paths.join(__preview_embed_js, "reorder.mjs"))
   fs.writeFile(paths.join(__preview_embed_js, "app.placeholder.js"), `${await fs.readFile(paths.join(__web_embed, "app.placeholder.js"))}`)
   for (const file of await fs.readdir(__web_embed_placeholders))
     fs.copyFile(paths.join(__web_embed_placeholders, file), paths.join(__preview_embed_placeholders, file))

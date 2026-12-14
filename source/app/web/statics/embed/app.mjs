@@ -2,6 +2,7 @@
 /*global Vue, axios, placeholder */
 import {palette} from "/.js/metrics.mjs"
 import {faker} from "/.js/faker/locale/en.mjs"
+import {dragRow, movePlugin} from "./reorder.mjs"
 
 placeholder.init({faker})
 const featured = {
@@ -13,6 +14,31 @@ const featured = {
 const order = ["bento", "cartridge", "ticket", "cartridge-github", "classic", "terminal"]
 const defaults = fields => Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.defaulted]))
 const get = async path => (await axios.get(path)).data
+
+Vue.component("plugin-controls", {
+  props: ["plugin", "value", "available", "pending", "searchResult"],
+  computed: {
+    switchId() {
+      return (this.searchResult ? "result-" : "metric-") + this.plugin.name
+    },
+  },
+  template: `
+    <div class="plugin-controls">
+      <label :for="switchId">
+        <metric-icon :name="plugin.icon"></metric-icon><span>{{ plugin.label }}</span>
+        <small v-if="plugin.deprecated">지원 종료 예정</small>
+        <small v-if="!available">미지원</small>
+        <small v-else-if="plugin.actionsOnly">Actions 전용</small>
+        <small v-else-if="searchResult">{{ plugin.category }}</small>
+      </label>
+      <button v-if="available && plugin.configurable" class="configure" :disabled="pending"
+        :aria-label="plugin.label + ' 설정'" :title="plugin.label + ' 설정'" aria-haspopup="dialog" @click="$emit('configure')">
+        <metric-icon name="gear"></metric-icon>
+      </button>
+      <input :id="switchId" class="switch" type="checkbox" role="switch" :checked="available && value"
+        :disabled="pending || !available" @change="$emit('input', $event.target.checked)">
+    </div>`,
+})
 
 Vue.component("option-fields", {
   props: ["inputs", "values", "omit", "supports"],
@@ -107,9 +133,10 @@ export default new Vue({
     ready: false, failure: "", error: "", pending: false, generated: false, image: "",
     metadata: {}, templates: [], selected: null, all: false,
     plugins: [], base: {}, enabled: {}, options: {}, config: {},
+    announcement: "",
     sections: {header: "프로필", activity: "계정 활동", community: "커뮤니티", repositories: "저장소 통계", metadata: "생성 정보"},
     titles: {plugins: "플러그인 찾기", export: "README에 넣기", expand: "리포트 미리보기"},
-    dialog: "", search: "", markdown: false, origin: location.origin,
+    dialog: "", editing: null, search: "", markdown: false, origin: location.origin,
   },
   async mounted() {
     try {
@@ -158,10 +185,23 @@ export default new Vue({
       return this.version.endsWith("-preview")
     },
     active() {
-      return this.plugins.filter(plugin => this.enabled[plugin.name] && this.available(plugin))
+      return this.sortable.filter(plugin => this.enabled[plugin.name])
+    },
+    visible() {
+      return this.plugins.filter(plugin => featured[plugin.name] || this.enabled[plugin.name])
+    },
+    customOrder() {
+      return new Set((this.config.order || "").split(",").map(key => key.trim()).filter(Boolean))
+    },
+    reportOrder() {
+      return [...new Set([...this.customOrder, ...this.selected.partials])]
+    },
+    sortable() {
+      const plugins = new Map(this.visible.filter(p => this.available(p)).map(p => [p.name, p]))
+      return this.reportOrder.map(key => plugins.get(key)).filter(Boolean)
     },
     pinned() {
-      return this.plugins.filter(plugin => featured[plugin.name] || this.enabled[plugin.name])
+      return [...this.sortable, ...this.visible.filter(p => !this.available(p))]
     },
     matches() {
       return this.plugins.filter(plugin =>
@@ -190,7 +230,7 @@ export default new Vue({
     blocked() {
       return [
         ...(!this.selected.enabled ? [this.selected.name] : []),
-        ...this.active.filter(p => !p.enabled || !this.supports(p.web[p.name])).map(p => p.label),
+        ...this.active.filter(p => p.actionsOnly).map(p => p.label),
         ...this.changes.filter(c => !this.supports(c.input)).map(c => c.key),
       ]
     },
@@ -257,6 +297,25 @@ export default new Vue({
     },
   },
   methods: {
+    drag(event, index) {
+      dragRow(event, this.sortable.length, to => this.move(index, to))
+    },
+    move(from, to) {
+      if (this.pending || !this.sortable[from] || !this.sortable[to] || from === to)
+        return
+      const {label} = this.sortable[from]
+      const row = this.$refs.metrics.children[from]
+      const focused = row.contains(document.activeElement)
+      this.config.order = movePlugin(this.reportOrder, this.customOrder, this.sortable, {from, to})
+      this.announcement = `${label}, ${this.sortable.length}개 중 ${to + 1}번째`
+      if (focused)
+        this.$nextTick(() => row.querySelector(".grip").focus())
+    },
+    resetOrder() {
+      this.config.order = ""
+      this.announcement = "기본 순서로 복원했습니다"
+      this.$refs.findPlugins.focus({preventScroll: true})
+    },
     async init() {
       const [metadata, templates, plugins, parts, extras, version, hosted, oauth] = await Promise.all([
         get("/.plugins.metadata"),
@@ -284,7 +343,9 @@ export default new Vue({
         .map(plugin => {
           const {web, name} = metadata[plugin.name]
           const [label, icon] = featured[plugin.name] || [name.replace(/^[^a-z0-9]+/i, ""), "plug"]
-          return {...plugin, label, icon, web}
+          const actionsOnly = !plugin.enabled || !this.supports(web[plugin.name])
+          const configurable = Object.keys(web).some(key => key !== plugin.name)
+          return {...plugin, label, icon, web, actionsOnly, configurable}
         })
       this.base = Object.fromEntries(parts.map(part => [part, part === "header"]))
       this.enabled = Object.fromEntries(this.plugins.map(p => [
@@ -315,6 +376,11 @@ export default new Vue({
     },
     supports(input) {
       return !input.extras?.length || this.extras === true || (Array.isArray(this.extras) && input.extras.every(key => this.extras.includes(key)))
+    },
+    async configure(plugin) {
+      this.editing = plugin
+      await this.$nextTick()
+      this.$refs.pluginOptions.showModal()
     },
     async show(name) {
       this.dialog = name
@@ -357,7 +423,8 @@ export default new Vue({
       try {
         const {token} = await get(`/.uncache?user=${encodeURIComponent(this.user)}`)
         await get(`/.uncache?token=${encodeURIComponent(token)}`)
-        const image = await get(this.path)
+        //Flushing the server cache does not invalidate a cached response in the browser.
+        const {data: image} = await axios.get(this.path, {headers: {"Cache-Control": "no-cache"}})
         if (typeof image !== "string" || !image.includes("<svg"))
           throw new Error("이 서버의 SVG 출력 설정을 확인하세요.")
         this.image = image

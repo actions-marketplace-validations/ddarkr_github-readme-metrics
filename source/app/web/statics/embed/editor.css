@@ -11,12 +11,12 @@ h1 { font-size: 20px; letter-spacing: -.025em; }
 h2, form label { font-size: 14px; font-weight: 600; }
 button, input, select { color: inherit; font: inherit; }
 button, summary, label { cursor: pointer; }
-button, summary, .account, .heading, .bar, .dialog-title, .actions, .list label, .advanced label {
+button, summary, .account, .heading, .bar, .dialog-title, .list label, :is(.advanced, .fields) label {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.heading, .advanced label, .dialog-title { justify-content: space-between; }
+.heading, :is(.advanced, .fields) label, .dialog-title { justify-content: space-between; }
 .heading, form { margin-top: 19px; }
 .heading, form label { display: flex; margin-bottom: 8px; }
 .divider { padding-top: 16px; border-top: 1px solid var(--borderline); }
@@ -44,6 +44,9 @@ button:disabled, input:disabled { opacity: .55; cursor: not-allowed; }
 }
 .primary:hover:enabled { filter: brightness(.94); }
 .secondary { background: var(--soft); white-space: nowrap; }
+.secondary:enabled:hover { background: var(--hover); }
+.actions { display: grid; gap: 8px; }
+.generate { grid-column: 1 / -1; }
 .mobile { display: none; }
 .notice, .error, .requests, .list small, footer, dialog p, dialog a { font-size: 12px; color: var(--grey); overflow-wrap: anywhere; }
 .notice, .error, .requests { margin-top: 10px; }
@@ -69,8 +72,33 @@ button:disabled, input:disabled { opacity: .55; cursor: not-allowed; }
 .tick { position: absolute; top: 3px; right: 3px; border-radius: 50%; border: 1px solid white; color: white; background: #0969da; padding: 2px; }
 .list { border-radius: 6px; border: 1px solid var(--borderline); overflow: hidden; }
 .list > * + * { border-top: 1px solid var(--borderline); }
-.list label, .results p { min-height: 41px; padding: 6px 12px; overflow-wrap: anywhere; }
-.list label:hover, .bar button:hover, .dialog-title button:hover { background: var(--hover); }
+.list label, .results p { min-height: 41px; padding: 6px 4px 6px 12px; overflow-wrap: anywhere; }
+.plugin-controls:has(label:hover), .bar button:hover, .dialog-title button:hover { background: var(--hover); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.divider { flex-wrap: wrap; gap: 6px; }
+.divider .reset-order { margin-left: auto; color: var(--grey); }
+.plugin, .position { display: flex; }
+.plugin { position: relative; background: var(--panel); }
+.plugin-controls { display: flex; flex: 1; align-items: center; gap: 6px; padding-right: 12px; }
+.plugin-controls label { flex: 1; }
+.plugin label { padding-left: 2px; }
+.plugin-controls small { margin-left: auto; }
+.configure { flex: none; width: 30px; height: 30px; }
+.position { flex: none; }
+.position button { width: 30px; }
+.position button:enabled:hover, .configure:enabled:hover { background: var(--hover); }
+.position button:focus-visible { outline-offset: -3px; }
+.configure:is(:enabled:hover, :focus-visible) .metric-icon,
+.position button:is(:enabled:hover, :focus-visible) .metric-icon, .moving .grip .metric-icon { color: var(--accent); }
+.position:not(:focus-within) button:not(.grip), .position:focus-within + .plugin-controls label .metric-icon { display: none; }
+.grip:enabled { cursor: grab; touch-action: none; user-select: none; }
+.plugin.moving {
+  z-index: 1;
+  background: var(--soft);
+  box-shadow: inset 0 0 0 2px var(--accent), 0 4px 12px #0002;
+}
+.plugin.moving .grip { cursor: grabbing; }
+.list:has(.moving) { background: var(--hover); user-select: none; overflow-anchor: none; }
 .switch {
   margin: 0 0 0 auto;
   position: relative;
@@ -100,10 +128,10 @@ fieldset details { border-top: 1px solid var(--borderline); padding-block: 5px; 
 fieldset summary { font-weight: 600; }
 fieldset summary::before, .requests summary::before { content: "▸"; }
 fieldset details[open] summary::before, .requests[open] summary::before { content: "▾"; }
-.advanced label { flex-wrap: wrap; font-size: 13px; padding-block: 5px; overflow-wrap: anywhere; }
-.advanced label span { flex: 1; }
-.advanced label :is(input:not([type=checkbox]), select) { flex: 1 1 130px; }
-.advanced label small { color: var(--grey); }
+:is(.advanced, .fields) label { flex-wrap: wrap; font-size: 13px; padding-block: 5px; overflow-wrap: anywhere; }
+.fields label span { flex: 1; }
+.fields label :is(input:not([type=checkbox]), select) { flex: 1 1 130px; }
+.fields label small { color: var(--grey); }
 .stage { align-self: start; position: sticky; top: 10px; border-radius: 7px; overflow: hidden; border: 1px solid var(--borderline); }
 .bar { min-height: 48px; padding: 8px 14px; font-weight: 600; background: var(--soft); border-bottom: 1px solid var(--borderline); }
 .bar small {
@@ -137,6 +165,10 @@ dialog {
 dialog::backdrop { background: #0c132066; }
 dialog[open] { display: grid; gap: 15px; }
 dialog.expand { width: min(1060px, 96%); }
+.plugin-options[open] { display: flex; flex-direction: column; max-height: 94dvh; }
+.plugin-options :is(.dialog-title, .primary) { flex: none; }
+.plugin-options .fields { overflow-y: auto; padding: 4px; margin: -4px; }
+.plugin-options label:not(:has([type=checkbox])) { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; }
 dialog h2 { font-size: 18px; }
 dialog p, dialog a { font-size: 13px; }
 dialog a { color: var(--accent); }
@@ -157,7 +189,8 @@ pre { border: 1px solid var(--borderline); white-space: pre-wrap; overflow-wrap:
   .heading, form { margin-top: 15px; }
   .divider { padding-top: 14px; }
   h1 { font-size: 18px; }
-  .list label { min-height: 38px; padding: 6px 10px; }
+  .list label { min-height: 38px; padding-left: 10px; }
+  .plugin-controls { padding-right: 10px; gap: 4px; }
   .surface { padding: 14px; }
   .bar { padding: 7px 10px 7px 14px; min-height: 44px; }
   .list label, .heading h2, form label { font-size: 13px; }
@@ -169,8 +202,9 @@ pre { border: 1px solid var(--borderline); white-space: pre-wrap; overflow-wrap:
   .stage { margin: 16px auto; position: static; }
   .mobile { display: flex; }
   .surface { max-height: none; padding: 12px; }
-  .actions { background: var(--panel); padding-block: 4px; }
+  .actions { grid-template-columns: auto 1fr; background: var(--panel); padding-block: 4px; }
   .bar { padding: 6px 9px; }
   .templates button { font-size: 12px; }
   dialog { padding: 14px; }
+  .plugin-options label:not(:has([type=checkbox])) { grid-template-columns: 1fr; gap: 4px; }
 }

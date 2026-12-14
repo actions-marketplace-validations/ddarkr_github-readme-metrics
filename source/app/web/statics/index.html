@@ -17,7 +17,7 @@
       <div class="metrics-wrap editor" v-if="ready">
         <section class="settings" ref="settings">
           <h1>리포트 설정</h1>
-          <form @submit.prevent="generate">
+          <form id="report" @submit.prevent="generate">
             <label for="login">GitHub 아이디</label>
             <div class="account">
               <metric-icon name="mention"></metric-icon>
@@ -51,27 +51,36 @@
 
           <div class="heading divider">
             <h2>표시할 지표</h2>
-            <button @click="show('plugins')"><metric-icon name="plus"></metric-icon>플러그인 찾기</button>
+            <button v-if="config.order" class="reset-order" :disabled="pending" @click="resetOrder">
+              <metric-icon name="undo"></metric-icon>기본 순서
+            </button>
+            <button ref="findPlugins" @click="show('plugins')"><metric-icon name="plus"></metric-icon>플러그인 찾기</button>
           </div>
-          <div class="list">
-            <div class="plugin" v-for="plugin in pinned" :key="plugin.name">
-              <label>
-                <metric-icon :name="plugin.icon"></metric-icon>{{ plugin.label }}
-                <small v-if="plugin.deprecated">지원 종료 예정</small>
-                <small v-if="!available(plugin)">미지원</small>
-                <small v-else-if="!plugin.enabled || !supports(plugin.web[plugin.name])">Actions 전용</small>
-                <input class="switch" type="checkbox" role="switch" :checked="available(plugin) && enabled[plugin.name]" @change="enabled[plugin.name] = $event.target.checked"
-                  :disabled="pending || !available(plugin)">
-              </label>
+          <p class="visually-hidden" role="status">{{ announcement }}</p>
+          <div class="list" ref="metrics">
+            <div class="plugin" v-for="(plugin, index) in pinned" :key="plugin.name" :data-plugin="plugin.name">
+              <div class="position" @mousedown.prevent @keydown.esc="$event.target.blur()">
+                <button class="grip" :disabled="pending || !available(plugin) || sortable.length < 2"
+                  :aria-label="plugin.label + ' 순서 변경'" aria-keyshortcuts="ArrowUp ArrowDown"
+                  title="드래그하거나 위아래 방향키로 순서 변경"
+                  @pointerdown.prevent="drag($event, index)"
+                  @keydown.up.prevent="move(index, index - 1)" @keydown.down.prevent="move(index, index + 1)">
+                  <metric-icon name="grabber"></metric-icon>
+                </button>
+                <button :disabled="pending || index === 0" :aria-label="plugin.label + ' 위로 이동'" @click="move(index, index - 1)">
+                  <metric-icon name="arrow-up"></metric-icon>
+                </button>
+                <button :disabled="pending || index >= sortable.length - 1" :aria-label="plugin.label + ' 아래로 이동'" @click="move(index, index + 1)">
+                  <metric-icon name="arrow-down"></metric-icon>
+                </button>
+              </div>
+              <plugin-controls :plugin="plugin" v-model="enabled[plugin.name]" :available="available(plugin)"
+                :pending="pending" @configure="configure(plugin)"></plugin-controls>
             </div>
           </div>
           <details class="advanced">
             <summary><metric-icon name="gear"></metric-icon>고급 설정<metric-icon name="chevron-down"></metric-icon></summary>
             <fieldset :disabled="pending">
-              <details v-for="plugin in active" :key="plugin.name" v-if="Object.keys(plugin.web).length > 1">
-                <summary>{{ plugin.label }}</summary>
-                <option-fields :inputs="plugin.web" :values="options" :omit="plugin.name" :supports="supports"></option-fields>
-              </details>
               <details>
                 <summary>기본 섹션</summary>
                 <label v-for="(_, part) in base" :key="part">{{ sections[part] || part }}
@@ -87,6 +96,9 @@
           </details>
           <p class="notice" v-if="blocked.length">GitHub Actions에서만 사용할 수 있습니다. {{ blocked.join(', ') }}</p>
           <div class="actions">
+            <button class="secondary generate" type="submit" form="report" :disabled="!canGenerate" title="실제 GitHub 데이터로 미리보기">
+              <metric-icon name="play"></metric-icon>{{ pending ? '생성 중…' : '생성해보기' }}
+            </button>
             <button class="mobile secondary" @click="$refs.stage.scrollIntoView()">미리보기</button>
             <button class="primary" @click="show('export')" :disabled="!valid || pending">
               <metric-icon name="code"></metric-icon>README에 넣기
@@ -126,14 +138,8 @@
           <template v-if="dialog === 'plugins'">
             <input type="search" aria-label="플러그인 검색" placeholder="이름 또는 카테고리 검색" v-model.trim="search" autofocus>
             <div class="list results">
-              <label v-for="plugin in matches" :key="plugin.name">
-                <metric-icon :name="plugin.icon"></metric-icon>{{ plugin.label }}
-                <small v-if="plugin.deprecated">지원 종료 예정</small>
-                <small v-if="!available(plugin)">미지원</small>
-                <small v-else-if="!plugin.enabled || !supports(plugin.web[plugin.name])">Actions 전용</small>
-                <small v-else>{{ plugin.category }}</small>
-                <input class="switch" type="checkbox" role="switch" :checked="available(plugin) && enabled[plugin.name]" @change="enabled[plugin.name] = $event.target.checked" :disabled="pending || !available(plugin)">
-              </label>
+              <plugin-controls v-for="plugin in matches" :key="plugin.name" :plugin="plugin" v-model="enabled[plugin.name]"
+                :available="available(plugin)" :pending="pending" :search-result="true" @configure="configure(plugin)"></plugin-controls>
               <p v-if="!matches.length">검색 결과가 없습니다.</p>
             </div>
             <button class="primary" @click="$refs.dialog.close()">완료</button>
@@ -159,6 +165,15 @@
             </template>
           </template>
           <report-frame v-if="dialog === 'expand' && image" :svg="image"></report-frame>
+        </dialog>
+
+        <dialog v-if="editing" ref="pluginOptions" class="plugin-options" aria-labelledby="pluginTitle" @close="editing = null">
+          <div class="dialog-title">
+            <h2 id="pluginTitle">{{ editing.label }} 설정</h2>
+            <button aria-label="닫기" @click="$refs.pluginOptions.close()"><metric-icon name="x"></metric-icon></button>
+          </div>
+          <option-fields :inputs="editing.web" :values="options" :omit="editing.name" :supports="supports"></option-fields>
+          <button class="primary" @click="$refs.pluginOptions.close()">완료</button>
         </dialog>
       </div>
     </main>

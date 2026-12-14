@@ -62,7 +62,7 @@ describe("plugin integrations", () => {
         }}},
       }
       const result = await music({login: "tester", q: {music: true}, imports, data: {}, account: "bypass"}, {enabled: true, token: " api-key "})
-      assert.equal(request.url, "https://music-stats.doda.im/apis/web/v1/listens?limit=4")
+      assert.equal(request.url, "https://music-stats.doda.im/apis/web/v1/listens?limit=4&period=all_time")
       assert.equal(request.options.headers.Authorization, "Token api-key")
       assert.deepEqual(result.tracks, [{name: "A deterministic track", artist: "A deterministic artist", artwork: "https://music-stats.doda.im/image/small/track-1", played_at: "12:00 on 01/09/2026"}])
     `)

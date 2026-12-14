@@ -13,6 +13,7 @@ export function templates(conf, all = false) {
 
 const names = [
   "book",
+  "play",
   "code",
   "graph",
   "sun",
@@ -21,6 +22,10 @@ const names = [
   "mention",
   "check",
   "chevron-down",
+  "grabber",
+  "arrow-up",
+  "arrow-down",
+  "undo",
   "plus",
   "clock",
   "repo",

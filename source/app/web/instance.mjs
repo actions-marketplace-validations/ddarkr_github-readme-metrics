@@ -389,6 +389,7 @@ export default async function({sandbox = false} = {}) {
       }
       //Internal error
       catch (error) {
+        res.header("Cache-Control", "no-store")
         //Not found user
         if ((error instanceof Error) && (/^user not found$/.test(error.message))) {
           console.debug(`metrics/app/${login} > 404 (user/organization not found)`)
@@ -424,6 +425,7 @@ export default async function({sandbox = false} = {}) {
     app.use("/.placeholders", express.static(`${conf.paths.statics}/embed/placeholders`))
     app.get("/.css/editor.css", (_req, res) => res.sendFile(`${conf.paths.statics}/embed/editor.css`))
     app.get("/.js/embed/app.mjs", (_req, res) => res.sendFile(`${conf.paths.statics}/embed/app.mjs`))
+    app.get("/.js/embed/reorder.mjs", (_req, res) => res.sendFile(`${conf.paths.statics}/embed/reorder.mjs`))
     app.get("/.js/embed/app.placeholder.js", limiter, (req, res) => res.sendFile(`${conf.paths.statics}/embed/app.placeholder.js`))
     //App routes
     app.get("/:login/:repository?", ...middlewares, async (req, res, next) => {
@@ -511,6 +513,7 @@ export default async function({sandbox = false} = {}) {
       }
       //Internal error
       catch (error) {
+        res.header("Cache-Control", "no-store")
         //Not found user
         if ((error instanceof Error) && (/^user not found$/.test(error.message))) {
           console.debug(`metrics/app/${login} > 404 (user/organization not found)`)

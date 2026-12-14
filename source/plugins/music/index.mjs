@@ -325,7 +325,7 @@ export default async function({login, imports, data, q, account}, {enabled = fal
 
             try {
               console.debug(`metrics/compute/${login}/plugins > music > querying koito api`)
-              const {data: response} = await imports.axios.get(`${koitoUrl}/apis/web/v1/listens?limit=${limit}`, {
+              const {data: response} = await imports.axios.get(`${koitoUrl}/apis/web/v1/listens?limit=${limit}&period=all_time`, {
                 headers: {
                   ...headers,
                   "Content-Type": "application/json",
@@ -527,8 +527,8 @@ export default async function({login, imports, data, q, account}, {enabled = fal
     if (Array.isArray(tracks)) {
       //Limit tracklist
       if (limit > 0) {
-        console.debug(`metrics/compute/${login}/plugins > music > keeping only ${limit} tracks`)
         tracks.splice(limit)
+        console.debug(`metrics/compute/${login}/plugins > music > keeping ${tracks.length} tracks (limit: ${limit})`)
       }
       //Convert artworks to base64
       console.debug(`metrics/compute/${login}/plugins > music > loading artworks`)
