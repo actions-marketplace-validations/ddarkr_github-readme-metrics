@@ -212,7 +212,7 @@
     <td nowrap="nowrap" align="center" data-plugin="steam">✓</td>
   </tr>
   <tr>
-    <td nowrap="nowrap">Bento</td>
+    <td nowrap="nowrap">Bento</td>    
     <td nowrap="nowrap" align="center" data-plugin="base">✔️</td>
     <td nowrap="nowrap" align="center" data-plugin="isocalendar">✔️</td>
     <td nowrap="nowrap" align="center" data-plugin="languages">✔️</td>
@@ -254,7 +254,7 @@
     <td nowrap="nowrap" align="center" data-plugin="steam">✔️</td>
   </tr>
   <tr>
-    <td nowrap="nowrap">Cartridge</td>
+    <td nowrap="nowrap">Cartridge</td>    
     <td nowrap="nowrap" align="center" data-plugin="base">✔️</td>
     <td nowrap="nowrap" align="center" data-plugin="isocalendar">✔️</td>
     <td nowrap="nowrap" align="center" data-plugin="languages">✔️</td>
@@ -296,7 +296,7 @@
     <td nowrap="nowrap" align="center" data-plugin="steam">✔️</td>
   </tr>
   <tr>
-    <td nowrap="nowrap">Ticket</td>
+    <td nowrap="nowrap">Ticket</td>    
     <td nowrap="nowrap" align="center" data-plugin="base">✔️</td>
     <td nowrap="nowrap" align="center" data-plugin="isocalendar">✔️</td>
     <td nowrap="nowrap" align="center" data-plugin="languages">✔️</td>
@@ -338,7 +338,7 @@
     <td nowrap="nowrap" align="center" data-plugin="steam">✔️</td>
   </tr>
   <tr>
-    <td nowrap="nowrap">Cartridge GitHub</td>
+    <td nowrap="nowrap">Cartridge GitHub</td>    
     <td nowrap="nowrap" align="center" data-plugin="base">✔️</td>
     <td nowrap="nowrap" align="center" data-plugin="isocalendar">✔️</td>
     <td nowrap="nowrap" align="center" data-plugin="languages">✔️</td>
