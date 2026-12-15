@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a rendering, setup or workflow problem.
+body:
+  - type: markdown
+    attributes:
+      value: For security reports, follow [SECURITY.md](https://github.com/ddarkr/github-readme-metrics/blob/master/SECURITY.md). Remove tokens, private data and personal details from examples, logs and screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: Version and environment
+      placeholder: "Action @v1 on ubuntu-latest, or commit SHA and local OS"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this?
+      description: Include the smallest workflow or configuration that triggers the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Include a sanitized error message or screenshot if helpful.
+    validations:
+      required: true

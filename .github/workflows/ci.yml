@@ -3,6 +3,7 @@ name: Continuous integration
 on:
   push:
     branches: [ master ]
+    tags: [ "v[0-9]+.[0-9]+.[0-9]+" ]
 
 permissions:
   contents: read
@@ -16,9 +17,9 @@ jobs:
       security-events: write
     uses: ./.github/workflows/test.yml
 
-  # Rebuilds only the canonical repository after its checked-out revision passed CI.
+  # Keep master documentation current. Release tags must match their generated files.
   update-indexes:
-    name: Publish rebuilt metrics indexes
+    name: Verify generated metrics indexes
     runs-on: ubuntu-latest
     needs: [ build-test-analyze ]
     if: github.repository == 'ddarkr/github-readme-metrics'
@@ -39,58 +40,37 @@ jobs:
       - name: Setup metrics
         run: pnpm install --frozen-lockfile
       - name: Publish rebuilt metrics indexes
+        if: github.ref == 'refs/heads/master'
         run: pnpm run build publish
+      - name: Verify generated release files
+        if: github.ref_type == 'tag'
+        run: |
+          pnpm run build
+          git diff --exit-code -- README.md action.yml
 
-  # Publish only from the canonical master branch, after authorized regeneration.
-  docker-master:
-    name: Publish master to GitHub registry
-    runs-on: ubuntu-latest
+  publish:
+    name: Publish tested container
     needs: [ update-indexes ]
     if: github.repository == 'ddarkr/github-readme-metrics'
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    env:
+      IMAGE: ghcr.io/ddarkr/github-readme-metrics
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Login to GitHub registry
-        run: echo ${{ github.token }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-      - name: Build docker image
-        run: docker build -t ghcr.io/ddarkr/github-readme-metrics:master .
-      - name: Publish to GitHub registry
-        run: docker push ghcr.io/ddarkr/github-readme-metrics:master
-      - name: Tag docker image (beta) and publish to GitHub registry
+      - uses: actions/checkout@v4
+      - name: Build and verify the Action image
         run: |
-          set +e
-          METRICS_VERSION=$(node -p "require('./package.json').version.match(/^(\d+\.\d+)\.0-beta$/)?.[1] ?? ''")
-          METRICS_VERSION_BETA="$METRICS_VERSION-beta"
-          set -e
-          if [[ -n "$METRICS_VERSION" ]]; then
-            echo "Beta version: v$METRICS_VERSION_BETA"
-            docker tag ghcr.io/ddarkr/github-readme-metrics:master ghcr.io/ddarkr/github-readme-metrics:v$METRICS_VERSION_BETA
-            docker push ghcr.io/ddarkr/github-readme-metrics:v$METRICS_VERSION_BETA
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$IMAGE:$GITHUB_REF_NAME" .
+          docker run --rm -e INPUT_TOKEN=MOCKED_TOKEN -e INPUT_USE_MOCKED_DATA=yes -e INPUT_DRYRUN=yes -e INPUT_VERIFY=yes -e INPUT_PLUGINS_ERRORS_FATAL=yes -e GITHUB_REPOSITORY="$GITHUB_REPOSITORY" "$IMAGE:$GITHUB_REF_NAME"
+      - name: Publish to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_REF_NAME"
+          if [[ "$GITHUB_REF_NAME" == master ]]; then
+            docker tag "$IMAGE:master" "$IMAGE:main"
+            docker push "$IMAGE:main"
           fi
-      - name: Tag docker image (main) and publish to GitHub registry
-        run: |
-          docker tag ghcr.io/ddarkr/github-readme-metrics:master ghcr.io/ddarkr/github-readme-metrics:main
-          docker push ghcr.io/ddarkr/github-readme-metrics:main
-
-  action-smoke:
-    name: Test checked-out action
-    runs-on: ubuntu-latest
-    needs: [ docker-master ]
-    if: github.repository == 'ddarkr/github-readme-metrics'
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Run action
-        uses: ./
-        with:
-          token: MOCKED_TOKEN
-          plugins_errors_fatal: yes
-          dryrun: yes
-          use_mocked_data: yes
-          use_prebuilt_image: no
-          verify: yes

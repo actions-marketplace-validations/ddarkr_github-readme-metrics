@@ -1,5 +1,8 @@
 FROM node:24-bookworm-slim
 
+LABEL org.opencontainers.image.source="https://github.com/ddarkr/github-readme-metrics"
+LABEL org.opencontainers.image.licenses="MIT"
+
 WORKDIR /metrics
 
 # Use Debian Chromium for rendering instead of downloading Puppeteer's browser.

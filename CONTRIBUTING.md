@@ -1,6 +1,6 @@
 # Contributing
 
-This repository maintains [ddarkr/github-readme-metrics](https://github.com/ddarkr/github-readme-metrics), a fork of [lowlighter/metrics](https://github.com/lowlighter/metrics). Submit pull requests against this fork for its changes; do not send fork-specific support requests to the upstream project. Issues and Discussions are currently disabled.
+This repository maintains [ddarkr/github-readme-metrics](https://github.com/ddarkr/github-readme-metrics), a fork of [lowlighter/metrics](https://github.com/lowlighter/metrics). Submit pull requests against this fork for its changes; do not send fork-specific support requests to the upstream project. Use [Issues](https://github.com/ddarkr/github-readme-metrics/issues/new/choose) for bug reports and feature requests.
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) for the source layout and [local setup](.github/readme/partials/documentation/setup/local.md) for installation. Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities according to [SECURITY.md](SECURITY.md), not in a public issue containing exploit details.
 

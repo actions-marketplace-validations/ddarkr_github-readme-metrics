@@ -1,60 +1,64 @@
-# GitHub Readme Metrics
+<h1 align="center">GitHub Readme Metrics</h1>
+<p align="center">Turn your GitHub activity into a profile card that updates itself.</p>
+<p align="center"><a href="#quickstart">Quickstart</a> · <a href="https://github.com/ddarkr">Live profile</a> · <a href="./source/templates/README.md">Templates</a> · <a href="./source/plugins/README.md">Plugins</a></p>
 
-[![Continuous integration](https://github.com/ddarkr/github-readme-metrics/actions/workflows/ci.yml/badge.svg)](https://github.com/ddarkr/github-readme-metrics/actions/workflows/ci.yml)
+![Four views of the same GitHub activity, from a moonlit pixel landscape to a boarding pass](./.github/readme/imgs/showcase.png)
 
-`ddarkr/github-readme-metrics` is a maintained fork of [lowlighter/metrics](https://github.com/lowlighter/metrics). It generates GitHub account, organization, and repository reports for embedding in a README or other SVG-capable surface. The original project remains MIT-licensed; its attribution is preserved in this fork's [license](./LICENSE).
+## Pick a style
 
-## Start here
+Set `template` in your workflow to switch styles. Select a name for the full report and example configuration.
 
-- **Automated profile report:** follow the [GitHub Action quickstart](./.github/readme/partials/documentation/setup/action.md). It writes an SVG to the repository that owns the workflow.
-- **Local development or self-hosting:** use the [Node.js setup](./.github/readme/partials/documentation/setup/local.md) or [Docker guide](./.github/readme/partials/documentation/setup/docker.md).
-- **Self-hosted web endpoint:** see the [web-instance guide](./.github/readme/partials/documentation/setup/web.md). This fork does not operate a public rendering service.
+[Cartridge GitHub](./source/templates/cartridge-github/README.md) · [Bento](./source/templates/bento/README.md) · [Ticket](./source/templates/ticket/README.md) · [Cartridge](./source/templates/cartridge/README.md)
 
-## Fork additions
+## Quickstart
 
-- [Bento](./source/templates/bento/README.md), [Cartridge](./source/templates/cartridge/README.md) and [Ticket](./source/templates/ticket/README.md) present the same plugin data as a card grid, a pixel-art game or a boarding pass. Set `template` to `bento`, `cartridge` or `ticket`. Select [Cartridge GitHub](./source/templates/cartridge-github/README.md) with `template: cartridge-github` for a moonlit landscape and green charts. Use `config_order` to choose which sections appear first.
+1. In your profile repository, save a classic personal access token as the `METRICS_TOKEN` Actions secret. [Check permissions](./.github/readme/partials/documentation/setup/action.md).
+2. Create `.github/workflows/metrics.yml` with this workflow.
 
-- [Tokscale](./source/plugins/community/tokscale/README.md) is an optional community plugin for a Tokscale username's token totals, rank, cost, submissions, and model usage; it does not require a GitHub token for its own data.
-- [Koito](./source/plugins/music/README.md#-koito) is a Music-provider integration for self-hosted ListenBrainz-compatible Koito instances. It supports recent listens and top tracks/artists; public instances can be used without an API key, while protected instances use a token secret.
+```yaml
+name: Profile metrics
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
-See the generated [template reference](./source/templates/README.md), [plugin reference](./source/plugins/README.md), and [compatibility matrix](./.github/readme/partials/documentation/compatibility.md) for supported options and combinations.
+permissions:
+  contents: write
 
-# Documentation
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ddarkr/github-readme-metrics@v1
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          filename: github-metrics.svg
+          template: cartridge-github
+          base: header, metadata
+          plugin_languages: yes
+          plugin_habits: yes
+          plugin_habits_charts: yes
+```
 
-This fork is maintained on `master`; generated option references describe the code in this checkout.
+3. Run **Actions → Profile metrics → Run workflow**. Once the SVG appears, embed it in your profile README.
 
+```md
+![My GitHub activity](./github-metrics.svg)
+```
 
-## Setup
+The card refreshes daily at midnight UTC. For reproducible builds, pin the Action to a commit SHA and set `use_prebuilt_image: no`.
 
-Choose the path that matches where you want reports to be generated:
+## Make it yours
 
-- [**GitHub Action**](/.github/readme/partials/documentation/setup/action.md) — the recommended profile-repository path. A scheduled workflow renders and commits the image.
-- [**Local Node.js development**](/.github/readme/partials/documentation/setup/local.md) — run the web app and the offline checks from a checkout.
-- [**Local Docker rendering**](/.github/readme/partials/documentation/setup/docker.md) — build the supplied image and run its Action entrypoint without installing Node.js on the host.
-- [**Self-hosted web instance**](/.github/readme/partials/documentation/setup/web.md) — an advanced, operator-owned endpoint; keep its credentials private.
-- [**Upstream shared instance**](/.github/readme/partials/documentation/setup/shared.md) — an optional service operated upstream, not by this fork.
+Show your [pinned projects](./source/plugins/repositories/README.md), [Koito listening history](./source/plugins/music/README.md#-koito) or [Tokscale usage](./source/plugins/community/tokscale/README.md). Set `config_order` to put your favorite section first.
 
-Additional references:
-
-- [Organizations](/.github/readme/partials/documentation/organizations.md)
-- [Self-hosted runners](/.github/readme/partials/documentation/selfhosted.md)
-- [Template/plugin compatibility](/.github/readme/partials/documentation/compatibility.md)
+[Plugin compatibility](./.github/readme/partials/documentation/compatibility.md) · [Organization reports](./.github/readme/partials/documentation/organizations.md) · [Local editor](./.github/readme/partials/documentation/setup/local.md) · [Docker](./.github/readme/partials/documentation/setup/docker.md) · [Self-hosting](./.github/readme/partials/documentation/setup/web.md)
 
 ## Contributing
 
-- [Contribution guide](/CONTRIBUTING.md)
-- [Architecture](/ARCHITECTURE.md)
-- [MIT license](/LICENSE)
-- [Pull requests for this fork](https://github.com/ddarkr/github-readme-metrics/pulls)
+[Report a bug or suggest a feature](https://github.com/ddarkr/github-readme-metrics/issues/new/choose).
 
-Issues, Discussions, and private vulnerability reporting are currently disabled in the repository settings. Do not post sensitive reports publicly; see [SECURITY.md](/SECURITY.md).
-
-Useful upstream APIs and dependencies:
-
-- [GitHub GraphQL API](https://docs.github.com/en/graphql)
-- [GitHub REST API](https://docs.github.com/en/rest)
-- [GitHub Octicons](https://github.com/primer/octicons)
-
+Read the [contribution guide](./CONTRIBUTING.md) and [architecture overview](./ARCHITECTURE.md) before opening a [pull request](https://github.com/ddarkr/github-readme-metrics/pulls). For sensitive reports, see [Security](./SECURITY.md).
 
 ## License and upstream attribution
 
@@ -66,5 +70,3 @@ Copyright (c) 2020-present lowlighter
 ```
 
 See [LICENSE](./LICENSE) for the full terms and [lowlighter/metrics](https://github.com/lowlighter/metrics) for the upstream project.
-
-

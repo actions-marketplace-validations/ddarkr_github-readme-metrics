@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest a template, plugin or improvement.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do?
+      description: Describe a use case and where the current options fall short.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would the result look like?
+      description: A sample configuration or sketch is welcome. Omit secrets and private data.
+    validations:
+      required: true

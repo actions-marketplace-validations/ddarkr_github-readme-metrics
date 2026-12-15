@@ -13,14 +13,11 @@ inputs:
 # Action metadata
 name: GitHub Readme Metrics
 author: ddarkr
-description: An infographics generator with 40+ plugins and 300+ options to display stats about your GitHub account!
+description: Generate an SVG profile card with custom themes and update it on a schedule with GitHub Actions.
 branding:
-  icon: user-check
-  color: gray-dark
+  icon: bar-chart-2
+  color: green
 
-# The action will parse its name to check if it's the official action or if it's a forked one
-# On the official action, it'll use the docker image published on GitHub registry when using a released version, allowing faster runs
-# On a forked action, it'll rebuild the docker image from Dockerfile to take into account changes you made
 runs:
   using: composite
   steps:
@@ -28,7 +25,8 @@ runs:
         <%- runsh.split("\n").map((line, i) => `${i ? "        " : ""}${line}`).join("\n") %>
       shell: bash
       env:
-        METRICS_ACTION: ${{ github.action }}
+        METRICS_ACTION: ${{ github.action_repository }}
+        METRICS_REF: ${{ github.action_ref }}
         METRICS_ACTION_PATH: ${{ github.action_path }}
         METRICS_USE_PREBUILT_IMAGE: ${{ inputs.use_prebuilt_image }}
         INPUTS: ${{ toJson(inputs) }}

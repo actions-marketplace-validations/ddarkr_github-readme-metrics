@@ -26,4 +26,4 @@ docker run --rm \
 
 Action input names are uppercase with an `INPUT_` prefix (`plugin_languages` becomes `INPUT_PLUGIN_LANGUAGES`). The default Docker output handling writes to the mounted `/renders` directory. To use a different output action, configure its corresponding Action inputs and provide the repository/committer credentials required by the [core output reference](/source/plugins/core/README.md#-configuring-output-action).
 
-This guide intentionally builds locally; it does not assume a fork-published container image or tag.
+To use the published Linux amd64 image, replace the local image name in the run command with `ghcr.io/ddarkr/github-readme-metrics:v1.0.0`.

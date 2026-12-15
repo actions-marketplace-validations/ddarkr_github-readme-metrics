@@ -1,7 +1,51 @@
-# Documentation
+## Quickstart
 
-This fork is maintained on `master`; generated option references describe the code in this checkout.
+1. In your profile repository, save a classic personal access token as the `METRICS_TOKEN` Actions secret. [Check permissions](./.github/readme/partials/documentation/setup/action.md).
+2. Create `.github/workflows/metrics.yml` with this workflow.
 
-<% for (const partial of ["documentation/setup", "documentation/contributing"]) { %>
-<%- await include(`/partials/${partial}.md`) -%>
-<% } %>
+```yaml
+name: Profile metrics
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ddarkr/github-readme-metrics@v1
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          filename: github-metrics.svg
+          template: cartridge-github
+          base: header, metadata
+          plugin_languages: yes
+          plugin_habits: yes
+          plugin_habits_charts: yes
+```
+
+3. Run **Actions → Profile metrics → Run workflow**. Once the SVG appears, embed it in your profile README.
+
+```md
+![My GitHub activity](./github-metrics.svg)
+```
+
+The card refreshes daily at midnight UTC. For reproducible builds, pin the Action to a commit SHA and set `use_prebuilt_image: no`.
+
+## Make it yours
+
+Show your [pinned projects](./source/plugins/repositories/README.md), [Koito listening history](./source/plugins/music/README.md#-koito) or [Tokscale usage](./source/plugins/community/tokscale/README.md). Set `config_order` to put your favorite section first.
+
+[Plugin compatibility](./.github/readme/partials/documentation/compatibility.md) · [Organization reports](./.github/readme/partials/documentation/organizations.md) · [Local editor](./.github/readme/partials/documentation/setup/local.md) · [Docker](./.github/readme/partials/documentation/setup/docker.md) · [Self-hosting](./.github/readme/partials/documentation/setup/web.md)
+
+## Contributing
+
+[Report a bug or suggest a feature](https://github.com/ddarkr/github-readme-metrics/issues/new/choose).
+
+Read the [contribution guide](./CONTRIBUTING.md) and [architecture overview](./ARCHITECTURE.md) before opening a [pull request](https://github.com/ddarkr/github-readme-metrics/pulls). For sensitive reports, see [Security](./SECURITY.md).
+
+<%- await include("/partials/license.md") -%>

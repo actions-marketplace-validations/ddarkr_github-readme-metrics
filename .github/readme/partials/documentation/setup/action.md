@@ -29,7 +29,7 @@ jobs:
   metrics:
     runs-on: ubuntu-latest
     steps:
-      - uses: ddarkr/github-readme-metrics@master
+      - uses: ddarkr/github-readme-metrics@v1
         with:
           token: ${{ secrets.METRICS_TOKEN }}
           filename: github-metrics.svg
@@ -45,6 +45,6 @@ For a different account, add `user: account-name`; for a repository report, add 
 
 ## Version choice
 
-This maintained fork is invoked as `ddarkr/github-readme-metrics@master`. Pin a commit SHA if your workflow requires an immutable Action revision. Do not use the legacy `ddarkr/metrics` Action path.
+This maintained fork is invoked as `ddarkr/github-readme-metrics@v1`. Use `@master` to follow development. To build from a specific revision, pin a full commit SHA and set `use_prebuilt_image: no`. The Action builds locally if it cannot pull the published image. Do not use the legacy `ddarkr/metrics` Action path.
 
 `output_action` controls alternatives such as pull-request, gist, or manual output handling; the default commits the rendered file. See [core output configuration](/source/plugins/core/README.md#-configuring-output-action) before changing it.

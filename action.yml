@@ -1515,14 +1515,11 @@ inputs:
 # Action metadata
 name: GitHub Readme Metrics
 author: ddarkr
-description: An infographics generator with 40+ plugins and 300+ options to display stats about your GitHub account!
+description: Generate an SVG profile card with custom themes and update it on a schedule with GitHub Actions.
 branding:
-  icon: user-check
-  color: gray-dark
+  icon: bar-chart-2
+  color: green
 
-# The action will parse its name to check if it's the official action or if it's a forked one
-# On the official action, it'll use the docker image published on GitHub registry when using a released version, allowing faster runs
-# On a forked action, it'll rebuild the docker image from Dockerfile to take into account changes you made
 runs:
   using: composite
   steps:
@@ -1530,7 +1527,7 @@ runs:
         # Check runner compatibility
         echo "::group::Metrics docker image setup"
         echo "GitHub action: $METRICS_ACTION ($METRICS_ACTION_PATH)"
-        cd $METRICS_ACTION_PATH
+        cd "$METRICS_ACTION_PATH"
         for DEPENDENCY in docker jq; do
           if ! which $DEPENDENCY > /dev/null 2>&1; then
             echo "::error::\"$DEPENDENCY\" is not installed on current runner but is needed to run metrics"
@@ -1544,82 +1541,36 @@ runs:
           echo "Runner compatibility: compatible"
         fi
 
-        # Create environment file from inputs and GitHub variables
-        touch .env
-        for INPUT in $(echo $INPUTS | jq -r 'to_entries|map("INPUT_\(.key|ascii_upcase)=\(.value|@uri)")|.[]'); do
-          echo $INPUT >> .env
-        done
-        env | grep -E '^(GITHUB|ACTIONS|CI|TZ)' >> .env
-        echo "Environment variables: loaded"
+        # Keep runner inputs outside the Docker build context.
+        umask 077
+        inputs_file=$(mktemp)
+        trap 'rm -f "$inputs_file"' EXIT
+        jq -r 'to_entries[] | "INPUT_\(.key|ascii_upcase)=\(.value|@uri)"' <<< "$INPUTS" > "$inputs_file"
+        env | grep -E '^(GITHUB|ACTIONS|CI|TZ)' >> "$inputs_file"
 
-        # Renders output folder
         METRICS_RENDERS="/metrics_renders"
-        sudo mkdir -p $METRICS_RENDERS
-        echo "Renders output folder: $METRICS_RENDERS"
+        sudo mkdir -p "$METRICS_RENDERS"
 
-        # Source repository (picked from action name)
-        METRICS_SOURCE=$(echo $METRICS_ACTION | sed -E 's/metrics.*?$//g' | sed -E 's/_//g')
-        echo "Source: $METRICS_SOURCE"
-
-        # Version (picked from package.json)
-        METRICS_VERSION=$(grep -Po '(?<="version": ").*(?=")' package.json)
-        echo "Version: $METRICS_VERSION"
-
-        # Image tag (extracted from version or from env)
-        METRICS_TAG=v$(echo $METRICS_VERSION | sed -r 's/^([0-9]+[.][0-9]+).*/\1/')
-        echo "Image tag: $METRICS_TAG"
-
-        # Image name
-        # Official action
-        if [[ $METRICS_SOURCE == "ddarkr" ]]; then
-          # Use registry with pre-built images
-          if [[ ! $METRICS_USE_PREBUILT_IMAGE =~ ^([Ff]alse|[Oo]ff|[Nn]o|0)$ ]]; then
-            # Is released version
-            set +e
-            METRICS_IS_RELEASED=$(expr $(expr match $METRICS_VERSION .*-beta) == 0)
-            set -e
-            echo "Is released version: $METRICS_IS_RELEASED"
-            if [[ "$METRICS_IS_RELEASED" -eq "0" ]]; then
-              METRICS_TAG="$METRICS_TAG-beta"
-              echo "Image tag (updated): $METRICS_TAG"
-            fi
-            METRICS_IMAGE=ghcr.io/ddarkr/github-readme-metrics:$METRICS_TAG
-            echo "Using pre-built version $METRICS_TAG, will pull docker image from GitHub registry"
-            if ! docker image pull $METRICS_IMAGE; then
-              echo "Failed to fetch docker image from GitHub registry, will rebuild it locally"
-              METRICS_IMAGE=metrics:$METRICS_VERSION
-            fi
-          # Rebuild image
-          else
-            echo "Using an unreleased version ($METRICS_VERSION)"
-            METRICS_IMAGE=metrics:$METRICS_VERSION
-          fi
-        # Forked action
-        else
-          echo "Using a forked version"
-          METRICS_IMAGE=metrics:forked-$METRICS_VERSION
+        # Only published refs of this repository may use a pre-built image.
+        image=""
+        if [[ "$METRICS_ACTION" == "ddarkr/github-readme-metrics" && ! "$METRICS_USE_PREBUILT_IMAGE" =~ ^([Ff]alse|[Oo]ff|[Nn]o|0)$ ]]; then
+          case "$METRICS_REF" in
+            master) image=ghcr.io/ddarkr/github-readme-metrics:master ;;
+            v1|v1.0.0) image=ghcr.io/ddarkr/github-readme-metrics:v1.0.0 ;;
+          esac
         fi
-        echo "Image name: $METRICS_IMAGE"
-
-        # Build image if necessary
-        set +e
-        docker image inspect $METRICS_IMAGE
-        METRICS_IMAGE_NEEDS_BUILD="$?"
-        set -e
-        if [[ "$METRICS_IMAGE_NEEDS_BUILD" -gt "0" ]]; then
-          echo "Image $METRICS_IMAGE is not present locally, rebuilding it from Dockerfile"
-          docker build -t $METRICS_IMAGE .
-        else
-          echo "Image $METRICS_IMAGE is present locally"
+        if [[ -z "$image" ]] || ! docker image pull "$image"; then
+          echo "Building the checked-out Action from source"
+          image=$(docker build --quiet .)
         fi
+        echo "Image name: $image"
         echo "::endgroup::"
 
-        # Run docker image with current environment
-        docker run --init --rm --volume $GITHUB_EVENT_PATH:$GITHUB_EVENT_PATH --volume $METRICS_RENDERS:/renders --env-file .env $METRICS_IMAGE
-        rm .env
+        docker run --init --rm --volume "$GITHUB_EVENT_PATH:$GITHUB_EVENT_PATH" --volume "$METRICS_RENDERS:/renders" --env-file "$inputs_file" "$image"
       shell: bash
       env:
-        METRICS_ACTION: ${{ github.action }}
+        METRICS_ACTION: ${{ github.action_repository }}
+        METRICS_REF: ${{ github.action_ref }}
         METRICS_ACTION_PATH: ${{ github.action_path }}
         METRICS_USE_PREBUILT_IMAGE: ${{ inputs.use_prebuilt_image }}
         INPUTS: ${{ toJson(inputs) }}

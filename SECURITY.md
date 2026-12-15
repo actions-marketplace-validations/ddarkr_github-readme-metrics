@@ -4,7 +4,7 @@
 
 Do not publish exploit details, credentials, private repository data, or sensitive logs in an issue, pull request, or discussion.
 
-**No private vulnerability reporting channel is currently configured.** GitHub Issues, Discussions, and private vulnerability reporting are disabled for this repository. Do not send sensitive reports in public pull requests or comments. Maintainers must establish and document a private channel before accepting vulnerability details.
+**No private vulnerability reporting channel is currently configured.** Do not send sensitive reports in public issues, pull requests or comments. Maintainers must establish and document a private channel before accepting vulnerability details.
 
 Once a private channel is available, a report should identify the affected commit, component, impact, and a minimal reproduction using dummy credentials. Distinguish changes specific to this fork from behavior inherited from [lowlighter/metrics](https://github.com/lowlighter/metrics). Coordinate any upstream disclosure privately as well.
 

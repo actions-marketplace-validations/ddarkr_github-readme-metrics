@@ -5,7 +5,7 @@
 - [MIT license](/LICENSE)
 - [Pull requests for this fork](https://github.com/ddarkr/github-readme-metrics/pulls)
 
-Issues, Discussions, and private vulnerability reporting are currently disabled in the repository settings. Do not post sensitive reports publicly; see [SECURITY.md](/SECURITY.md).
+[Report bugs and request features](https://github.com/ddarkr/github-readme-metrics/issues/new/choose). Do not post sensitive reports publicly; see [SECURITY.md](/SECURITY.md).
 
 Useful upstream APIs and dependencies:
 
